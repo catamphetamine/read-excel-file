@@ -267,6 +267,17 @@ export function isDateFormatTemplate(template) {
     //
     template = template.replace(/\[[^\]]*\]/g, '')
 
+    // Separate an era name token from an era year token that directly follows it.
+    //
+    // Japanese and Taiwanese date formats put the era name (`g`, `gg` or `ggg`)
+    // right before the era year (`e` or `ee`), without any separator in between.
+    //
+    // Example: `[$-411]ggge"年"m"月"d"日"` displays "令和6年1月15日".
+    // Example: `[$-411]ge.m.d` displays "R6.1.15".
+    // Example: `[$-404]gggee"年"m"月"d"日"` displays "中華民國113年1月15日".
+    //
+    template = template.replace(/g(?=e)/g, 'g ')
+
     // Extract any remaining alphabetic parts from what's left from the template string.
     // Example: "mm/dd/yyyy" → ["mm", "dd", "yyyy"]
     const tokens = template.split(DATE_FORMAT_TOKEN_SPLITTER_REG_EXP)
@@ -397,5 +408,27 @@ export const DATE_FORMAT_TEMPLATE_TOKENS = [
   //   Western/Gregorian system locales, Excel treats `eeee` exactly like `yyyy`.
   'e',
   'ee',
-  'eeee'
+  'eeee',
+  //
+  // `g`, `gg` and `ggg` tokens stand for the name of an era, such as
+  // the Japanese era "令和" or "R", or the Taiwanese era "中華民國" or "民國".
+  // They're commonly followed by an era year: `ggge` or `ge`.
+  //
+  // * `g` — Short era name. Example: "R" or "民國".
+  // * `gg` — Abbreviated era name. Example: "令".
+  // * `ggg` — Full era name. Example: "令和" or "中華民國".
+  'g',
+  'gg',
+  'ggg',
+  //
+  // `b`, `bb` and `bbbb` tokens stand for a Buddhist Era year,
+  // which is a Gregorian year plus 543.
+  //
+  // * `bb` — Two-digit Buddhist Era year. Example: "67".
+  // * `bbbb` — Full Buddhist Era year. Example: "2567".
+  //
+  // Excel saves a single `b` as `bb`.
+  'b',
+  'bb',
+  'bbbb'
 ]
