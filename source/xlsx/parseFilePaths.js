@@ -42,7 +42,7 @@ export default function parseFilePaths(content, parseXml) {
 
   function createInitialState() {
     return {
-      sheets: {},
+      sheets: Object.create(null),
       sharedStrings: undefined,
       styles: undefined
     }
