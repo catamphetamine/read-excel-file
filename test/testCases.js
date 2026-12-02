@@ -56,6 +56,10 @@ export default [
 		description: 'should read multiple sheets'
 	},
 	{
+		name: 'prototype-relationship-ids',
+		description: 'should preserve prototype-named worksheet relationship IDs'
+	},
+	{
 		name: 'non-ascii-character-encoding',
 		description: 'should correctly read non-ASCII characters'
 	},
