@@ -1,5 +1,6 @@
 import parseExcelTimestamp from './parseExcelTimestamp.js'
 import isDateFormatStyle from './isDateFormatStyle.js'
+import parseBoolean from './parseBoolean.js'
 
 // An empty cell has `null` value.
 const EMPTY_CELL_VALUE = null
@@ -142,13 +143,11 @@ export default function parseCell(
       if (!v) {
         return 'VALUE_MISSING'
       }
-      if (v === '1') {
-        return ['b', true]
+      try {
+        return ['b', parseBoolean(v)]
+      } catch (error) {
+        return 'VALUE_INVALID'
       }
-      if (v === '0') {
-        return ['b', false]
-      }
-      return 'VALUE_INVALID'
 
     // If cell type is "e", the `<v/>` element's text is an error code string (required).
     //

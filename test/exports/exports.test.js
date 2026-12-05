@@ -8,14 +8,34 @@ import readXlsxFileBrowser, {
 } from '../../browser/index.js'
 
 import readXlsxFileWebWorker, {
-	parseSheetData as parseSheetDataWebWorker, readSheet as readSheetWebWorker, InvalidInputError as InvalidInputErrorWebWorker } from '../../web-worker/index.js'
-import readXlsxFileNode, { parseSheetData as parseSheetDataNode, readSheet as readSheetNode, InvalidInputError as InvalidInputErrorNode } from '../../node/index.js'
-import readXlsxFileUniversal, { parseSheetData as parseSheetDataUniversal, readSheet as readSheetUniversal, InvalidInputError as InvalidInputErrorUniversal } from '../../universal/index.js'
+	parseSheetData as parseSheetDataWebWorker,
+	readSheet as readSheetWebWorker,
+	InvalidInputError as InvalidInputErrorWebWorker
+} from '../../web-worker/index.js'
+
+import readXlsxFileNode, {
+	parseSheetData as parseSheetDataNode,
+	readSheet as readSheetNode,
+	InvalidInputError as InvalidInputErrorNode
+} from '../../node/index.js'
+
+import readXlsxFileUniversal, {
+	parseSheetData as parseSheetDataUniversal,
+	readSheet as readSheetUniversal,
+	InvalidInputError as InvalidInputErrorUniversal
+} from '../../universal/index.js'
+
+import readXlsxFileUniversalSingleThread, {
+	parseSheetData as parseSheetDataUniversalSingleThread,
+	readSheet as readSheetUniversalSingleThread,
+	InvalidInputError as InvalidInputErrorUniversalSingleThread
+} from '../../universal-single-thread/index.js'
 
 import BrowserCommonJs from '../../browser/index.cjs'
 import WebWorkerCommonJs from '../../web-worker/index.cjs'
 import NodeCommonJs from '../../node/index.cjs'
 import UniversalCommonJs from '../../universal/index.cjs'
+import UniversalSingleThreadCommonJs from '../../universal-single-thread/index.cjs'
 
 describe(`exports`, () => {
 	it(`should export ESM`, () => {
@@ -42,6 +62,12 @@ describe(`exports`, () => {
 		expect(parseSheetDataUniversal).to.be.a('function')
 		expect(readSheetUniversal).to.be.a('function')
 		expect(InvalidInputErrorUniversal).to.be.a('function')
+
+		// Universal Single Thread
+		expect(readXlsxFileUniversalSingleThread).to.be.a('function')
+		expect(parseSheetDataUniversalSingleThread).to.be.a('function')
+		expect(readSheetUniversalSingleThread).to.be.a('function')
+		expect(InvalidInputErrorUniversalSingleThread).to.be.a('function')
 	})
 
 	it(`should export CommonJS`, () => {
@@ -76,5 +102,13 @@ describe(`exports`, () => {
 		expect(UniversalCommonJs.parseSheetData).to.be.a('function')
 		expect(UniversalCommonJs.readSheet).to.be.a('function')
 		expect(UniversalCommonJs.InvalidInputError).to.be.a('function')
+
+		// Universal Single Thread
+
+		expect(UniversalSingleThreadCommonJs).to.be.a('function')
+		expect(UniversalSingleThreadCommonJs.default).to.be.a('function')
+		expect(UniversalSingleThreadCommonJs.parseSheetData).to.be.a('function')
+		expect(UniversalSingleThreadCommonJs.readSheet).to.be.a('function')
+		expect(UniversalSingleThreadCommonJs.InvalidInputError).to.be.a('function')
 	})
 })

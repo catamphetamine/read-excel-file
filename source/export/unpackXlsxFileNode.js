@@ -11,9 +11,10 @@ import checkpoint, { resetCheckpoint } from '../utility/checkpoint.js'
  * Unpacks `*.xlsx` file contents.
  * An `.xlsx` file is really just a `.zip` archive with `.xml` files inside.
  * @param  {(string|Stream|Buffer|Blob)} input
+ * @param  {boolean} [shouldUseWorker] — This flag is ignored because Node.js unzipper doesn't use workers.
  * @return {Promise<Record<string,Uint8Array>} Resolves to an object holding `*.xlsx` file entries.
  */
-export default function unpackXlsxFile(input) {
+export default function unpackXlsxFile(input, shouldUseWorker) {
   resetCheckpoint()
   checkpoint('unpack files')
   const stream = convertInputToNodeStream(input)

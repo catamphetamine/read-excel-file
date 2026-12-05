@@ -435,6 +435,35 @@ parentPort.on('message', async (file) => {
 </details>
 -->
 
+### `read-excel-file/universal-single-thread`
+
+Same as `read-excel-file/universal` but doesn't use workers. Can be used in environments that don't support workers, such as: CloudFlare Workers, Vercel Edge Functions, AWS Low Latency Runtime.
+
+## Workers
+
+This package uses [workers](https://developer.mozilla.org/docs/Web/API/Web_Workers_API/Using_web_workers) for multi-threading when unzipping an `.xlsx` file (except Node.js) or parsing the `.xml` files inside it. This keeps the main thread from freezing when reading huge spreadsheets, improving app responsiveness.
+
+But if you have an issue with workers, you can just turn them off by passing a `worker: false` option, and it will switch to single-threaded mode.
+
+```js
+await readExcelFile(file, { worker: false })
+await readSheet(file, { worker: false })
+```
+
+## Workers and Content Security Policy
+
+There're some websites that choose to define a strict [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP), preventing the page from accessing non-pre-approved URLs. If your website does that, then you might get an error:
+
+> Content-Security-Policy: The page's settings blocked a worker script (worker-src) at blob:… because it violates the following directive: "…"
+
+To fix it, you'll have to [explicitly](https://centralcsp.com/en/blog/csp-blob-scheme) allow `"blob":` URLs in your `Content-Security-Policy` header:
+
+```
+Content-Security-Policy: worker-src 'self' blob:
+```
+
+And if you don't feel like doing that, you can just [disable workers](#workers).
+
 ## Strings
 
 By default, text cell values will be trimmed. To prevent that, pass `trim: false` option.
@@ -997,8 +1026,11 @@ Finally, one could go even further with the "streaming" approach and output not 
 
 * [Stian Jensen](https://github.com/stianjensen) — Use `fflate` unzipper on server side ([1](https://github.com/catamphetamine/read-excel-file/pull/122), [2](https://github.com/catamphetamine/read-excel-file/pull/123))
 * [Etienne Prothon](https://github.com/EtienneProthon) — Reject non `.xlsx` files, including the legacy binary `.xls` files ([1](https://gitlab.com/catamphetamine/read-excel-file/-/merge_requests/11)). Fix parsing of "encoded" characters ([1](https://gitlab.com/catamphetamine/read-excel-file/-/merge_requests/10)).
-* [Osama Ansar](https://github.com/OsamaAnsar) — Decode `_x`-encoded strings ([1](https://github.com/catamphetamine/read-excel-file/pull/126))
+* [Osama Ansar](https://github.com/OsamaAnsar) — Decode `_x`-encoded strings ([1](https://github.com/catamphetamine/read-excel-file/pull/126)). Fixed parsing artificial boolean values `"true"`/`"false"` ([1](https://github.com/catamphetamine/read-excel-file/pull/127)).
 * [Jakub Stasiak](https://github.com/jstasiak) — Support `ArrayBufferView` input ([1](https://github.com/catamphetamine/read-excel-file/pull/130))
+* [Koh Hom(Xu Feng)](https://github.com/clean99) — Fixed sheet names that're equal to javascript object prototype property names ([1](https://github.com/catamphetamine/read-excel-file/pull/138))
+* [Oba Yang](https://github.com/zzoraemon043) — Fixed reading cells that're formatted with Japanese or Taiwanese era dates ([1](https://github.com/catamphetamine/read-excel-file/pull/137))
+* [bardrop](https://github.com/bardrop) — Fixed rounding of Excel Date serial numbers ([1](https://github.com/catamphetamine/read-excel-file/pull/133))
 
 ## GitHub
 

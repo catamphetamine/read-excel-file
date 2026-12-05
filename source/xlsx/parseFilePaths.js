@@ -42,6 +42,11 @@ export default function parseFilePaths(content, parseXml) {
 
   function createInitialState() {
     return {
+      // `sheets` contains the paths to `sheet.xml` files by sheet ID.
+      // Here it uses `Object.create(null)` instead of just `{}` to work around
+      // a bug when sheet name could be same as a "hidden" property of `{}`,
+      // resulting in such sheets being "lost" later when calling `Object.keys(sheets)`.
+      // https://github.com/catamphetamine/read-excel-file/pull/138
       sheets: Object.create(null),
       sharedStrings: undefined,
       styles: undefined

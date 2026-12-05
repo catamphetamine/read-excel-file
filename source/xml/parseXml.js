@@ -45,9 +45,8 @@ export default function parseXml(xml, state, onOpenTag, onCloseTag, onText, onPr
 	 * @param {object} parser — An object returned from `parseXmlStream()` function.
 	 * @param {string} xml
 	 * @param {function} [onProgress] — Will be called after yet another chunk of XML has been parsed.
-	 * @param {boolean} [nonBlocking] — If `true` is passed then it won't block the current thread while parsing. Otherwise, it will block the current thread until all the XML is parsed.
 	 */
-	function parseXmlInChunks(parser, xml, onProgress, nonBlocking) {
+	function parseXmlInChunks(parser, xml, onProgress) {
 		const MAX_CHUNK_PROCESSING_TIME = 7 // 16 ms — 60 fps, 7 ms — 144 fps
 		const INITIAL_CHUNK_SIZE = 64 * 1024 // 64 KB
 
@@ -70,7 +69,7 @@ export default function parseXml(xml, state, onOpenTag, onCloseTag, onText, onPr
 				const chunkProcessingTime = Date.now() - startedAt
 				if (chunkProcessingTime < MAX_CHUNK_PROCESSING_TIME * 0.5) {
 					chunkSize *= 2
-				} else if (chunkProcessingTime > MAX_CHUNK_PROCESSING_TIME) {
+				} else if (chunkProcessingTime > MAX_CHUNK_PROCESSING_TIME && chunkSize >= 2 * INITIAL_CHUNK_SIZE) {
 					chunkSize /= 2
 				}
 				return true
@@ -84,27 +83,34 @@ export default function parseXml(xml, state, onOpenTag, onCloseTag, onText, onPr
 			}
 		}
 
-		/**
-		 * Parses next chunk of XML and then repeats.
-		 */
-		const loop = () => {
-			if (parseNextChunk()) {
-				if (nonBlocking) {
-					if (typeof setImmediate !== 'undefined') {
-						setImmediate(loop)
-					} else {
-						setTimeout(loop, 0)
-					}
-				} else {
-					loop()
-				}
-			} else {
-				// Finished
-				// console.log('* chunk size', chunkSize)
-				// console.log('* chunks count', chunksCount)
-			}
-		}
+		// // It could support a non-blocking recursion if required.
+		// // * @param {boolean} [nonBlocking] — If `true` is passed then it won't block the current thread while parsing. Otherwise, it will block the current thread until all the XML is parsed.
+		// if (nonBlocking) {
+		// 	/**
+		// 	 * Parses next chunk of XML and then repeats.
+		// 	 */
+		// 	const loop = () => {
+		// 		if (parseNextChunk()) {
+		// 			if (typeof setImmediate !== 'undefined') {
+		// 				setImmediate(loop)
+		// 			} else {
+		// 				setTimeout(loop, 0)
+		// 			}
+		// 		} else {
+		// 			// Finished
+		// 			// console.log('* chunk size', chunkSize)
+		// 			// console.log('* chunks count', chunksCount)
+		// 		}
+		// 	}
+		//
+		// 	loop()
+		// 	return
+		// }
 
-		loop()
+		while (parseNextChunk()) {}
+
+		// Finished
+		// console.log('* chunk size', chunkSize)
+		// console.log('* chunks count', chunksCount)
 	}
 }

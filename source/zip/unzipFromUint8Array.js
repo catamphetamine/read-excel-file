@@ -11,51 +11,22 @@ import { createUnzipError } from './UnzipError.js'
 /**
  * Reads `*.zip` file contents. Ignores anything besides `.xml` or `.xml.rels` files.
  * @param  {Uint8Array} input
+ * @param  {object} [options]
  * @return {Promise<Record<string,Uint8Array>>} Resolves to an object holding `*.zip` file entries.
  */
 export default function unzipFromUint8Array(input, options) {
-	return unzipFromUint8ArrayUsingFunction(input, options, unzipAsync, true)
-}
-
-/**
- * Reads `*.zip` file contents. Ignores anything besides `.xml` or `.xml.rels` files.
- * @param  {Uint8Array} input
- * @param  {(Uint8Array) => Record<string, Uint8Array> | Promise<Record<string, Uint8Array>>} unzip
- * @param  {boolean} isAsync — Should be `true` when `unzip()` returns a `Promise`, `false` otherwise.
- * @return {Promise<Record<string,Uint8Array>> | Record<string,Uint8Array>} Resolves to an object holding `*.zip` file entries.
- */
-export function unzipFromUint8ArrayUsingFunction(input, { filter } = {}, unzip, isAsync) {
-	// Read the `.zip` archive.
-	// `result` is either `object` or `Promise<object>`
-	return unzip(input, {
-		// Ignore certain types of files.
-		filter: (file) => {
-			if (filter) {
-				return filter({
-					path: file.name
-				})
-			}
-			return true
-		}
-	}).then(
+	return unzipPromise(input, options).then(
 		result => result,
-		(error) => {
-			// If `fflate` throws its specific error then it implies that the `.zip` file is not valid.
-			if (isFlateError(error)) {
-				throw createUnzipError(error)
-			} else {
-				throw error
-			}
-		}
+		handleError
 	)
 }
 
-function unzipAsync(input) {
+function unzipPromise(input, options) {
   return new Promise((resolve, reject) => {
 		// `unzip()` will resort to "synchronous" decompression in two edge cases:
     // * When the archive size is less than `512KB`.
     // * When the data is barely compressed, i.e. the compression ratio is less than 20% reduction in size.
-    unzip(input, (error, files) => {
+    unzip(input, createFlateOptions(options), (error, files) => {
       if (error) {
         reject(error)
       } else {
@@ -65,12 +36,41 @@ function unzipAsync(input) {
   })
 }
 
-// This function attempts to guess if a given `error` was thrown by `fflate`.
-function isFlateError(error) {
+/**
+ * Creates `fflate` options from `options`.
+ * @param  {object} [options]
+ * @param  {({ path: string }) => boolean} [options.filter]
+ * @return {object}
+ */
+function createFlateOptions({ filter } = {}) {
+	return {
+		// Ignore certain types of files.
+		filter: (file) => {
+			if (filter) {
+				return filter({
+					path: file.name
+				})
+			}
+			return true
+		}
+	}
+}
+
+function handleError(error) {
+	// This function attempts to guess if a given `error` was thrown by `fflate`.
+	//
 	// `fflate` doesn't export a `FlateError` class.
 	// https://github.com/101arrowz/fflate/issues/290
 	// return error instanceof FlateError
-
-	// Here, it attempts to guess if an `error` is a `FlateError` by checking if `error.code` is a `number`.
-	return typeof error.code === 'number'
+	//
+	// Here, it attempts to guess if an `error` is a `FlateError`
+	// by checking if `error.code` is a `number`.
+	//
+	if (typeof error.code === 'number') {
+		// If `fflate` throws its specific error then it implies that the `.zip` file is not valid.
+		throw createUnzipError(error)
+	} else {
+		// Otherwise, it's some kind of an unrelated error.
+		throw error
+	}
 }

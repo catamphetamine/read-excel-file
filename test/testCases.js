@@ -8,10 +8,6 @@ export default [
 		description: 'should parse 1904-based macOS dates'
 	},
 	{
-		name: '1904-based-dates-boolean-true',
-		description: 'should parse 1904-based dates when `date1904` is "true" rather than "1"'
-	},
-	{
 		name: 'boolean',
 		description: 'should parse booleans'
 	},
@@ -60,8 +56,12 @@ export default [
 		description: 'should read multiple sheets'
 	},
 	{
-		name: 'prototype-relationship-ids',
-		description: 'should preserve prototype-named worksheet relationship IDs'
+		name: 'sheet-names-equal-to-js-object-prototype-properties',
+		description: 'should correctly read sheet names that\'re identical to the names of "hidden" properties of a javascript object, such as `"__proto__"`, `"constructor"` or `"toString"`'
+	},
+	{
+		name: 'artificial-boolean-values',
+		description: 'should correctly parse artificial boolean values such as `"true"`/`"false"` rather than the normal `"1"`/`"0"`'
 	},
 	{
 		name: 'non-ascii-character-encoding',

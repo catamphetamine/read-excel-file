@@ -6,15 +6,15 @@ import { expect } from 'chai'
 
 import InvalidInputError from '../xlsx/file/InvalidInputError.js'
 
-import unpackXlsxFileBrowser from './unpackXlsxFileBrowser.js'
+import unpackXlsxFileUniversalSingleThread from './unpackXlsxFileUniversalSingleThread.js'
 
-describe('unpackXlsxFileBrowser', () => {
+describe('unpackXlsxFileUniversalSingleThread', () => {
 	it('should reject on invalid (non-zip) data', async () => {
 		const garbage = Buffer.from('this is definitely not a zip archive')
 
 		let thrown
 		try {
-			await unpackXlsxFileBrowser(getArrayBuffer(garbage))
+			await unpackXlsxFileUniversalSingleThread(getArrayBuffer(garbage))
 		} catch (caught) {
 			thrown = caught
 		}
@@ -27,8 +27,9 @@ describe('unpackXlsxFileBrowser', () => {
 
 		let thrown
 		try {
-			await unpackXlsxFileBrowser(getArrayBuffer(fileData))
+			await unpackXlsxFileUniversalSingleThread(getArrayBuffer(fileData))
 		} catch (caught) {
+			console.error(caught)
 			thrown = caught
 		}
 		expect(thrown).to.be.undefined
@@ -39,7 +40,7 @@ describe('unpackXlsxFileBrowser', () => {
 
 		let thrown
 		try {
-			await unpackXlsxFileBrowser(new Uint16Array(getArrayBuffer(fileData)))
+			await unpackXlsxFileUniversalSingleThread(new Uint16Array(getArrayBuffer(fileData)))
 		} catch (caught) {
 			thrown = caught
 		}
@@ -51,7 +52,7 @@ describe('unpackXlsxFileBrowser', () => {
 
 		let thrown
 		try {
-			await unpackXlsxFileBrowser(new Blob([fileData]))
+			await unpackXlsxFileUniversalSingleThread(new Blob([fileData]))
 		} catch (caught) {
 			thrown = caught
 		}
@@ -63,7 +64,7 @@ describe('unpackXlsxFileBrowser', () => {
 
 		let thrown
 		try {
-			await unpackXlsxFileBrowser(getArrayBuffer(invalidZip))
+			await unpackXlsxFileUniversalSingleThread(getArrayBuffer(invalidZip))
 		} catch (caught) {
 			thrown = caught
 		}
@@ -76,7 +77,7 @@ describe('unpackXlsxFileBrowser', () => {
 
 		let thrown
 		try {
-			await unpackXlsxFileBrowser(getArrayBuffer(empty))
+			await unpackXlsxFileUniversalSingleThread(getArrayBuffer(empty))
 		} catch (caught) {
 			thrown = caught
 		}
@@ -90,7 +91,7 @@ describe('unpackXlsxFileBrowser', () => {
 
 		let thrown
 		try {
-			await unpackXlsxFileBrowser(getArrayBuffer(xls))
+			await unpackXlsxFileUniversalSingleThread(getArrayBuffer(xls))
 		} catch (caught) {
 			thrown = caught
 		}
