@@ -6,9 +6,9 @@ export default async function({ readSheetFromFile, expect }) {
 
 	expect(data.length).to.equal(3)
 
-	expect(data[1][1]).to.deep.equal(new Date(Date.UTC(2000, 1 - 1, 5)))
+	expect(data[1][1]).to.deep.equal(new Date(Date.UTC(2004, 1 - 1, 6)))
 	expect(data[1][3]).to.equal(true)
 
-	expect(data[2][1]).to.deep.equal(new Date(Date.UTC(2005, 4 - 1, 3)))
+	expect(data[2][1]).to.deep.equal(new Date(Date.UTC(2009, 4 - 1, 4)))
 	expect(data[2][3]).to.equal(false)
 }
