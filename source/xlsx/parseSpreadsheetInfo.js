@@ -1,4 +1,5 @@
 import unescapeXlsxString from './unescapeXlsxString.js'
+import parseBoolean from './parseBoolean.js'
 
 /**
  * Parses spreadsheet info.
@@ -47,11 +48,12 @@ export default function parseSpreadsheetInfo(content, parseXml) {
       // https://github.com/SheetJS/sheetjs/issues/1619
       //
       if (!state.workbookPr) {
+        state.workbookPr = {}
         // Read `<workbookPr/>` element attributes to detect whether dates are 1900-based or 1904-based.
         // https://support.microsoft.com/en-gb/help/214330/differences-between-the-1900-and-the-1904-date-system-in-excel
         // http://webapp.docx4java.org/OnlineDemo/ecma376/SpreadsheetML/workbookPr.html
-        state.workbookPr = {
-          epoch1904: attributes.date1904 === '1'
+        if (attributes.date1904) {
+          state.workbookPr.epoch1904 = parseBoolean(attributes.date1904)
         }
       }
     } else if (tagName === 'sheet') {
