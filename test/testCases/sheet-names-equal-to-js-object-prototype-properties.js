@@ -1,3 +1,6 @@
+// This test was originally submitted by Koh Hom(Xu Feng):
+// https://github.com/catamphetamine/read-excel-file/pull/138
+
 export default async function({ readSheetFromFile, readSheetsFromFile, expect }) {
 	const sheets = [
 		{ sheet: 'Normal', data: [['rId1']] },

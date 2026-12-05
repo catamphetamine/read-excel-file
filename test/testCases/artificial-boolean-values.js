@@ -4,6 +4,11 @@ export default async function({ readSheetFromFile, expect }) {
 	// and `2027-03-16` in a 1904-based one.
 	const data = await readSheetFromFile()
 
-	expect(data.length).to.equal(1)
-	expect(data[0][0].toISOString()).to.equal('2027-03-16T00:00:00.000Z')
+	expect(data.length).to.equal(3)
+
+	expect(data[1][1]).to.deep.equal(new Date(Date.UTC(2000, 1 - 1, 5)))
+	expect(data[1][3]).to.equal(true)
+
+	expect(data[2][1]).to.deep.equal(new Date(Date.UTC(2005, 4 - 1, 3)))
+	expect(data[2][3]).to.equal(false)
 }

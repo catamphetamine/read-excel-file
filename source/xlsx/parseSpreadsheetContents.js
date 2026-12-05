@@ -217,6 +217,10 @@ function getSheetDataXmlFiles(filePaths, sheetRelationIdsToRead, sheetDataParser
 //
 function readFiles(filesInfo, contents, parseXml) {
   // Get files' contents.
+  // Here it uses `Object.create(null)` instead of just `{}` to work around
+  // a bug when a sheet name could be same as a "hidden" property of `{}`,
+  // resulting in such sheets being "lost" later when calling `Object.keys(sheets)`.
+  // https://github.com/catamphetamine/read-excel-file/pull/138
   const results = Object.create(null)
   for (const filePath of Object.keys(filesInfo)) {
     const fileInfo = filesInfo[filePath]

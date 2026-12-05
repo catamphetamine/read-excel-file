@@ -13,7 +13,7 @@
 import createWorkerFunction from 'worker-f/browser'
 
 import parseXml from '../xml/parseXml.js'
-import unpackXlsxFile from './unpackXlsxFileBrowser.js'
+import unpackXlsxFile from './unpackXlsxFileUniversal.js'
 
 import parseSpreadsheetContents from '../xlsx/parseSpreadsheetContents.js'
 
@@ -24,6 +24,6 @@ import parseSpreadsheetContents from '../xlsx/parseSpreadsheetContents.js'
  * @return {Promise<Sheet[]>}
  */
 export default function readXlsxFile(file, options) {
-	return unpackXlsxFile(file)
+	return unpackXlsxFile(file, options && options.worker)
 		.then((contents) => parseSpreadsheetContents(createWorkerFunction, parseXml, contents, options))
 }

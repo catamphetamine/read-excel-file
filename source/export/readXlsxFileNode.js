@@ -12,6 +12,6 @@ import parseSpreadsheetContents from '../xlsx/parseSpreadsheetContents.js'
  * @return {Promise<Sheet[]>}
  */
 export default function readXlsxFile(input, options) {
-	return unpackXlsxFile(input)
+	return unpackXlsxFile(input, options && options.worker)
 		.then((contents) => parseSpreadsheetContents(createWorkerFunction, parseXml, contents, options))
 }

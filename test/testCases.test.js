@@ -15,6 +15,9 @@ import readXlsxFileWebWorker from '../source/export/readXlsxFileWebWorker.js'
 import readSheetUniversal from '../source/export/readSheetUniversal.js'
 import readXlsxFileUniversal from '../source/export/readXlsxFileUniversal.js'
 
+import readSheetUniversalSingleThread from '../source/export/readSheetUniversalSingleThread.js'
+import readXlsxFileUniversalSingleThread from '../source/export/readXlsxFileUniversalSingleThread.js'
+
 import TEST_CASES_BROWSER from './testCases.browser.js'
 import TEST_CASES_UNIVERSAL from './testCases.universal.js'
 import TEST_CASES_NODE from './testCases.node.js'
@@ -43,6 +46,18 @@ describe('readXlsxFile', function() {
 			getArrayBufferFromInputArgument: _ => _,
 			readSheet: readSheetUniversal,
 			readXlsxFile: readXlsxFileUniversal
+		})
+  })
+
+  it('should read *.xlsx files (/universal-single-thread)', async function() {
+		// Increase the default timeout of `2000` ms.
+		this.timeout(10000)
+    // Run test cases.
+    await runTestCases(TEST_CASES_UNIVERSAL, {
+			getInputArgumentFromFilePath: readFileSyncAsArrayBuffer,
+			getArrayBufferFromInputArgument: _ => _,
+			readSheet: readSheetUniversalSingleThread,
+			readXlsxFile: readXlsxFileUniversalSingleThread
 		})
   })
 

@@ -276,6 +276,12 @@ export function isDateFormatTemplate(template) {
     // Example: `[$-411]ge.m.d` displays "R6.1.15".
     // Example: `[$-404]gggee"年"m"月"d"日"` displays "中華民國113年1月15日".
     //
+    // The "?=" prefix inside the parentheses means that it will only match
+    // a "g" that is followed by an "e", but it will not include the "e"
+    // in the matched substring that is being replaced, so the "e" is left untouched.
+    //
+    // Alternatively, it could just replace any "ge" with "g e".
+    //
     template = template.replace(/g(?=e)/g, 'g ')
 
     // Extract any remaining alphabetic parts from what's left from the template string.

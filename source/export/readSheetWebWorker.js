@@ -13,7 +13,7 @@
 import createWorkerFunction from 'worker-f/browser'
 
 import parseXml from '../xml/parseXml.js'
-import unpackXlsxFile from './unpackXlsxFileBrowser.js'
+import unpackXlsxFile from './unpackXlsxFileUniversal.js'
 
 import parseSheet from './parseSheet.js'
 

@@ -1,6 +1,6 @@
 {
   "name": "read-excel-file",
-  "version": "9.3.20",
+  "version": "9.3.21",
   "description": "Read `.xlsx` files in a web browser or in Node.js",
   "type": "module",
   "exports": {
@@ -8,6 +8,11 @@
       "types": "./universal/index.d.ts",
       "import": "./universal/index.js",
       "require": "./universal/index.cjs"
+    },
+    "./universal-single-thread": {
+      "types": "./universal-single-thread/index.d.ts",
+      "import": "./universal-single-thread/index.js",
+      "require": "./universal-single-thread/index.cjs"
     },
     "./browser": {
       "types": "./browser/index.d.ts",
