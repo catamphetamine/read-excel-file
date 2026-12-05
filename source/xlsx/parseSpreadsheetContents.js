@@ -217,7 +217,7 @@ function getSheetDataXmlFiles(filePaths, sheetRelationIdsToRead, sheetDataParser
 //
 function readFiles(filesInfo, contents, parseXml) {
   // Get files' contents.
-  const results = {}
+  const results = Object.create(null)
   for (const filePath of Object.keys(filesInfo)) {
     const fileInfo = filesInfo[filePath]
     results[fileInfo.name] = contents[filePath] === undefined
