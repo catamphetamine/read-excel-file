@@ -1,3 +1,8 @@
+9.3.24 / 06.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/139) by [Oba Yang](https://github.com/zzoraemon043). It fixes reading `<c t="d">` elements — cells of type "date". For example, now it supports time-only values.
+
 9.3.23 / 06.12.2026
 ==================
 

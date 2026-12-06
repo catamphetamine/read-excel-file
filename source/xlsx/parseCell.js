@@ -1,7 +1,7 @@
 import parseExcelTimestamp from './parseExcelTimestamp.js'
-import parseDateCellValue from './parseDateCellValue.js'
 import isDateFormatStyle from './isDateFormatStyle.js'
 import parseBoolean from './parseBoolean.js'
+import parseDateString from './parseDateString.js'
 
 // An empty cell has `null` value.
 const EMPTY_CELL_VALUE = null
@@ -181,7 +181,8 @@ export default function parseCell(
 
     // XLSX supports date cells of type "d", though it seems like it (almost?) never
     // uses type "d" for storing dates, preferring type "n" and numeric timestamp instead.
-    // The value of a "d" cell is supposedly a string in "ISO 8601" format.
+    // The value of a "d" cell is a string in "ISO 8601" format.
+    //
     // Microsoft Excel uses such cells for dates and times in "Strict OpenXML" `.xlsx` files,
     // where the value has no time zone ("2023-03-15T18:00:00.000") or no date ("06:00:00.000").
     //
@@ -197,11 +198,11 @@ export default function parseCell(
       if (!v) {
         return EMPTY_CELL
       }
-      const parsedDate = parseDateCellValue(v, epoch1904)
-      if (parsedDate === undefined) {
+      const parsedDate = parseDateString(v)
+      if (isNaN(parsedDate.valueOf())) {
         return 'VALUE_INVALID'
       }
-      return ['d', parsedDate]
+      return ['d', parsedDate.getTime()]
 
     // type "n" is used for numeric cells.
     //
