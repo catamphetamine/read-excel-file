@@ -16,6 +16,10 @@ export default [
 		description: 'should parse dates'
 	},
 	{
+		name: 'cell-of-type-date',
+		description: 'should parse dates that\'re written as `<c t="d">` rather than `<c t="n">`'
+	},
+	{
 		name: 'inline-string',
 		description: 'should parse inline strings'
 	},
@@ -122,9 +126,5 @@ export default [
 	{
 		name: 'strict',
 		description: 'should read Strict OpenXML `.xlsx` format'
-	},
-	{
-		name: 'strict-dates',
-		description: 'should read dates and times from Strict OpenXML `.xlsx` format as UTC'
 	}
 ]
