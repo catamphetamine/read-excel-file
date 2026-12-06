@@ -1031,6 +1031,7 @@ Finally, one could go even further with the "streaming" approach and output not 
 * [Koh Hom(Xu Feng)](https://github.com/clean99) — Fixed sheet names that're equal to javascript object prototype property names ([1](https://github.com/catamphetamine/read-excel-file/pull/138))
 * [Oba Yang](https://github.com/zzoraemon043) — Fixed reading cells that're formatted with Japanese or Taiwanese era dates ([1](https://github.com/catamphetamine/read-excel-file/pull/137))
 * [bardrop](https://github.com/bardrop) — Fixed rounding of Excel Date serial numbers ([1](https://github.com/catamphetamine/read-excel-file/pull/133))
+* [Rúben Aguiar](https://github.com/raguiar9080) — Fixed reading cells that have no address specified ([1](https://github.com/catamphetamine/read-excel-file/pull/132))
 
 ## GitHub
 

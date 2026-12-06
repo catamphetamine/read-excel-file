@@ -1,3 +1,13 @@
+9.3.23 / 06.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/132) by [Rúben Aguiar](https://github.com/raguiar9080). It fixes reading sheets that don't have an address specified on `<c>` elements.
+
+9.3.22 / 05.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/127) by [Osama Ansar](https://github.com/OsamaAnsar). It fixes an artificial case of boolean values being represented by `"true"`/`"false"` strings rather than by `"1"`/`"0"` strings.
+
 9.3.21 / 05.12.2026
 ==================
 
@@ -12,8 +22,6 @@
 * Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/137) by [Oba Yang](https://github.com/zzoraemon043). It fixes reading cells that're formatted with Japanese or Taiwanese era dates.
 
 * Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/133) by [bardrop](https://github.com/bardrop). It fixes the rounding issues with Excel Date serial numbers that could result in incorrectly reading dates like `2023-01-01 16:00` as `2023-01-01T15:59:59.999Z`, i.e. 1 millisecond behind.
-
-* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/127) by [Osama Ansar](https://github.com/OsamaAnsar). It fixes an artificial case of boolean values being represented by `"true"`/`"false"` strings rather than by `"1"`/`"0"` strings.
 
 9.3.18 / 17.11.2026
 ==================

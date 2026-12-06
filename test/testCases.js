@@ -52,6 +52,10 @@ export default [
 		description: 'should read merged cells'
 	},
 	{
+		name: 'no-row-or-cell-address',
+		description: 'should read a sheet whose `<row/>` and `<c/>` elements have no `r` attribute'
+	},
+	{
 		name: 'multiple-sheets',
 		description: 'should read multiple sheets'
 	},
@@ -102,10 +106,6 @@ export default [
 	{
 		name: 'gaps',
 		description: 'should read a sheet that has gaps in rows and columns'
-	},
-	{
-		name: 'cell-address-absent',
-		description: 'should read a sheet whose `<row/>` and `<c/>` elements have no `r` attribute'
 	},
 	{
 		name: 'xml-namespace',
