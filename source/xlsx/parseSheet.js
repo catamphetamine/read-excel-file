@@ -167,6 +167,37 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
     }
   }
 
+  function getPreviousRowNumber(state) {
+    return state.rowIndexShift + state.rows.length
+  }
+
+  function getCellAddress(attributes, state) {
+    // Attempt to extract `row` and `column` numbers from the cell's address (`r` attribute).
+    if (attributes.r) {
+      return parseCellAddress(attributes.r)
+    }
+    // If the `<c>` element has no address (`r` attribute) then calculate the address as the "next cell".
+    // * If the row number is known then it only has to guess the column number.
+    // * If the row number is not known then it will have to guess it first.
+    if (!state.rowNumber) {
+      // If the row number is still unknown at this point, this means that
+      // the `<row>` element doesn't have an `r` attribute with the row number
+      // and the first `<c>` element inside it also doesn't have an `r` attribute,
+      // so the row number should simply be assumed to be the previous row number + 1.
+      state.rowNumber = getPreviousRowNumber(state) + 1
+    }
+    return [
+      state.rowNumber,
+      // * If the previously-encountered cell sits in the same row,
+      //   then the column number is the previous cell's column number plus `1`.
+      // * If the previously-encountered cell sits in a different row,
+      //   then it starts a new row and so the column number is `1`.
+      state.prevCell[0] === state.rowNumber
+        ? state.prevCell[1] + 1
+        : 1
+    ]
+  }
+
   /**
    * Sheet "dimension" defines the spreadsheet area containing all non-empty cells.
    * Any cells outside the "dimension" are considered empty and should be ignored.
@@ -193,15 +224,19 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
 
   function createInitialStateInSheetData() {
     return {
+      // Current cell.
       c: undefined,
-      rows: [],
+      // Current row.
       row: undefined,
       rowNumber: undefined,
+      // Rows that have been read so far.
+      rows: [],
       // How many rows have been removed from the start of `state.rows`
       // as part of `onProgress()` handler calls.
       rowIndexShift: 0,
-      // Current position in the sheet.
-      cursor: [0, 0],
+      // Previous cell coordinates — row number and column number.
+      // Value `[0, 0]` means a non-existing cell, i.e. there's no previous cell.
+      prevCell: [0, 0],
       // Total row count.
       rowCount: 0,
       // Total column count.
@@ -234,18 +269,23 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
 
   function onCloseTagInSheetData(tagName, state) {
     if (tagName === 'row') {
-      if (!state.rowNumber) {
-        state.rowNumber = state.rowIndexShift + state.rows.length + 1
-      }
-      // Google AI says that `<row>` elements must be ordered by row number ascending,
-      // so the code assumes that there can't be an out-of-order `<row>`.
-      const previousRowNumber = state.rowIndexShift + state.rows.length
-      if (state.rowNumber <= previousRowNumber) {
-        throw new InvalidSpreadsheetError(`Out-of-place <row/> number ${state.rowNumber} follows <row/> number ${previousRowNumber}`)
-      }
-      // Insert empty rows where there're gaps between the rows.
-      while (state.rowNumber > state.rowIndexShift + state.rows.length + 1) {
-        state.rows.push([])
+      // If the row number is known, check for any inter-row gaps that it might introduce.
+      if (state.rowNumber) {
+        // Google AI says that `<row>` elements must be ordered by row number ascending,
+        // so the code assumes that there can't be an out-of-order `<row>`.
+        if (state.rowNumber <= getPreviousRowNumber(state)) {
+          throw new InvalidSpreadsheetError(`Out-of-place <row/> number ${state.rowNumber} follows <row/> number ${getPreviousRowNumber(state)}`)
+        }
+        // Insert empty rows where there're gaps between the rows.
+        while (state.rowNumber > getPreviousRowNumber(state) + 1) {
+          state.rows.push([])
+        }
+      } else {
+        // If the row number is still unknown at this point, this means that
+        // the `<row>` element doesn't have an `r` attribute with the row number
+        // and it also doesn't have an `<c>` element inside it,
+        // so the row number should simply be assumed to be the previous row number + 1.
+        state.rowNumber = getPreviousRowNumber(state) + 1
       }
       // Add the parsed row to the list of rows.
       state.rows.push(state.row)
@@ -257,29 +297,20 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
       if (state.rowNumber > state.rowCount) {
         state.rowCount = state.rowNumber
       }
-      // Reset state.
+      // Reset row state.
       state.row = undefined
       state.rowNumber = undefined
     } else if (tagName === 'c') {
-      let address
-      if (state.c.attributes.r) {
-        address = parseCellAddress(state.c.attributes.r)
-      } else {
-        // `r` is optional, so a `<c/>` without it follows the previous `<c/>` in its row.
-        const row = state.rowNumber || state.rowIndexShift + state.rows.length + 1
-        const column = state.cursor[0] === row ? state.cursor[1] + 1 : 1
-        address = [row, column]
-      }
-      const cell = parseCellFromXmlData(state.c, address)
+      const cell = parseCellFromXmlData(state.c, state)
       // Google AI says that the Open XML specification (ISO/IEC 29500) strictly dictates
       // that `<c>` elements within `sheet.xml` (or specifically `<sheetData>`)
       // must be written in ascending order of their `r` attributes (e.g., "A1", "B1", "C1").
-      if (cell.row < state.cursor[0] || (cell.row === state.cursor[0] && cell.column <= state.cursor[1])) {
-        throw new InvalidSpreadsheetError(`Out-of-place <c/> at row ${cell.row} col ${cell.column} follows <c/> at row ${state.cursor[0]} col ${state.cursor[1]}`)
+      if (cell.row < state.prevCell[0] || (cell.row === state.prevCell[0] && cell.column <= state.prevCell[1])) {
+        throw new InvalidSpreadsheetError(`Out-of-place <c/> at row ${cell.row} col ${cell.column} follows <c/> at row ${state.prevCell[0]} col ${state.prevCell[1]}`)
       }
-      // Update the cursor.
-      state.cursor[0] = cell.row
-      state.cursor[1] = cell.column
+      // Update `prevCell` coordinates.
+      state.prevCell[0] = cell.row
+      state.prevCell[1] = cell.column
       // If the `r` attribute is not present on a `<row>` then the row number is either defined by
       // `<c>` elements in it, or just assumed to be "previous row number + 1".
       if (!state.rowNumber) {
@@ -325,15 +356,16 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
   /**
    * Parses the XML values of a `<c/>` element into an object representing a cell value.
    * @param {object} — `{ attributes: Record<string,string>, inlineString?: string, vText?: string }`. If `<v/>` element is present but is empty, `vText` will be an empty string. If `<v/>` element is absent, `vText` will be `undefined`.
-   * @param {number[]} address — `[rowNumber, columnNumber]`
+   * @param {object} — `state`
    * @returns {object} Either `{ row: number, column: number, error: string }` or `{ row: number, column: number, value: string|number|boolean|null }`
    */
   function parseCellFromXmlData({
     attributes,
     inlineString,
     vText
-  }, address) {
-    const [row, column] = address
+  }, state) {
+    // Get the cell's address.
+    const [row, column] = getCellAddress(attributes, state)
     const errorOrTypeAndValue = parseCellAndTrimValue(
       attributes.t,
       attributes.s,
