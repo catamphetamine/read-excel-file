@@ -122,5 +122,9 @@ export default [
 	{
 		name: 'strict',
 		description: 'should read Strict OpenXML `.xlsx` format'
+	},
+	{
+		name: 'strict-dates',
+		description: 'should read dates and times from Strict OpenXML `.xlsx` format as UTC'
 	}
 ]
