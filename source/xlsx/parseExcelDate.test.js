@@ -28,4 +28,18 @@ describe('parseExcelDate', () => {
 		// Excel stores "2023-01-01 00:00:01" as 44927.00001157407.
 		expect(parseExcelDate(44927.00001157407).toISOString()).to.equal('2023-01-01T00:00:01.000Z')
 	})
+
+	it('should parse Excel "serial" dates before March 1st, 1900', () => {
+		// Excel thinks that February 29th, 1900 existed, so only the dates after it lag 1 day behind.
+		expect(parseExcelDate(1).toISOString()).to.equal('1900-01-01T00:00:00.000Z')
+		expect(parseExcelDate(1.25).toISOString()).to.equal('1900-01-01T06:00:00.000Z')
+		expect(parseExcelDate(31).toISOString()).to.equal('1900-01-31T00:00:00.000Z')
+		expect(parseExcelDate(59).toISOString()).to.equal('1900-02-28T00:00:00.000Z')
+		expect(parseExcelDate(59.5).toISOString()).to.equal('1900-02-28T12:00:00.000Z')
+		// The non-existent February 29th, 1900.
+		expect(parseExcelDate(60).toISOString()).to.equal('1900-02-28T00:00:00.000Z')
+		expect(parseExcelDate(61).toISOString()).to.equal('1900-03-01T00:00:00.000Z')
+		// A time without a date stays where it was.
+		expect(parseExcelDate(0.5).toISOString()).to.equal('1899-12-30T12:00:00.000Z')
+	})
 })
