@@ -8,14 +8,21 @@
 export default function parseExcelTimestamp(excelSerialDate, epoch1904) {
   // "Excel serial date" is just a (fractional) count of days passed since `00/01/1900`.
   //
-  // In contrast, "Unix timestamps" use `01/01/1970` as the baseline for numeric dates.
+  // A bit of a counter-intuitive aspect of that is that "January 1st, 1900" is not
+  // represented by `0` but instead represented by `1`.
+  // This is in contrast with Unix timestamps which represent "January 1st, 1900"
+  // as `0` rather than `1`,
   //
-  // In order to convert one into another, it should calculate the count of days elapsed
-  // since `00/01/1900` (Excel epoch) till `01/01/1970` (Unix epoch), or the count of days
-  // between year `1900` and year `1970`, plus one day.
+  // Perhaps such offset was introduced in order to be able to represent "just time"
+  // using an Excel serial date timestamp.
+  // For example, to differentiate just "12:00" from "Jan 1st, 1900, 12:00",
+  // the former is encoded as 0.5 while the latter as "1.5".
   //
-  // It also should account for the number of "leap years" between year `1900` and year `1970`,
-  // which is 17 of them. https://kalender-365.de/leap-years.php
+  const ONE_DAY_OFFSET_IN_EXCEL = 1
+
+  // When coverting between the "Excel epoch" 1900 and the "Unix epoch" 1970,
+  // it should account for the number of "leap years" between year `1900` and year `1970`,
+  // which is `17` of them. https://kalender-365.de/leap-years.php
   //
   // "One year has the length of 365 days, 5 hours, 48 minutes and 45 seconds.
   //  These are 365.2421875 days. This is hard to calculate with, so for practical reasons
@@ -24,7 +31,9 @@ export default function parseExcelTimestamp(excelSerialDate, epoch1904) {
   //  A leap year is every 4 years, but not every 100 years, then again every 400 years.
   //  So the year 1900 wasn't a leap year, but 2000 was".
   //
-  // And also, Excel has a historical bug when it incorrectly assumes year `1900` to be a leap year,
+  const NUMBER_OF_LEAP_YEARS_BETWEEN_1900_AND_1970 = 17
+
+  // Also, Excel has a historical bug when it incorrectly assumes year `1900` to be a leap year,
   // and, as a result, all Excel serial dates starting from March 1st, 1900 lag 1 day behind
   // and require an additional 1 day to be added to them in order to be converted to a proper timestamp.
   //
@@ -43,9 +52,7 @@ export default function parseExcelTimestamp(excelSerialDate, epoch1904) {
   // So the historical bug is basically that Excel thinks that February 29th, 1900 existed
   // while in reality it didn't. That's why it's actually 1 day off for any date after that one.
   //
-  const NUMBER_OF_LEAP_YEARS_BETWEEN_1900_AND_1970 = 17
-  const JANUARY_0TH_1900_DAY = 1
-  const ERRONEOUS_FEBRUARY_29_1990_DAY = 1
+  const MARCH_1ST_1900_ERRONEOUS_OFFSET_IN_EXCEL = 1
 
   // An approximate count of seconds in a day is:
   // 24 hours * 60 minutes in an hour * 60 seconds in a minute
@@ -105,38 +112,70 @@ export default function parseExcelTimestamp(excelSerialDate, epoch1904) {
   // Windows operating system uses floating-point numbers to represent dates,
   // where the number represents the count of days elapsed since January 0th, 1900.
   //
-  // This also means that there're 2 aspects associated with this choice:
+  // This also means that there're 2 "quirks" associated with that choice:
   //
   // * January 1st, 1900, 00:00 is represented by `1` rather than `0`, which looks a bit weird.
   // * 1900 is a special year because it's a "one in a 100 years" occasion when it's not a leap year.
   //
-  // To work around those two aspects, Mac OS chose another baseline — January 1st, 1900.
-  // Although, that only postponed the second issue because 2100 is going to be the next "speciaL" year
-  // which is not going to be a "leap" one.
+  // These two "quirks" became meticulously-crafted "gotchas" for any developer that attempts
+  // to translate such numeric timestamp into a human-readable "calendar" date.
   //
-  // Older versions of Excel on Mac OS used year 1904 as the default baseline for numeric dates.
-  // Since 2011, Microsoft Excel on Mac OS uses year 1900 as the default baseline for cross-platform consistency.
+  // In an attempt to remove those two "quirks", Mac OS chose a different baseline for their dates:
+  // January 1st, 1904. How it removed the two "quirks":
+  //
+  // * January 1st, 1900, 00:00 is now represented by `0` rather than `1`,
+  //   which is what's expected from a human developer's perspective.
+  // * 1900 special year is not included, so there's no "aha, no leap second this year" gotcha.
+  //   Although, it just postpones the issue until next such "special" year which is going to be year 2100.
+  //
+  // So older versions of Excel on Mac OS started using year 1904 as the baseline for numeric dates.
+  // But in 2011 it was decided that cross-platform consistency is better, so since 2011
+  // Microsoft Excel on Mac OS started using year 1900 as the baseline for dates.
   // https://support.microsoft.com/en-us/office/date-systems-in-excel-e7fe7167-48a9-4b96-bb53-5612a800b487
-  //
-  // So the 1904 baseline is now deprecated, although still available to be configured manually.
-  // So it still might be encountered in Excel files created on MacOS.
-  // In that case, the Excel file contains a special flag — `<workbook><workbookPr date1904="1"/>...` —
-  // that tells the application which baseline is being used for numeric date timestamps.
-  //
+  // The 1904 date baseline is therefore deprecated in Excel.
+  const EPOCH_1904_OFFSET_IN_EXCEL = ONE_DAY_OFFSET_IN_EXCEL + MARCH_1ST_1900_ERRONEOUS_OFFSET_IN_EXCEL + (1904 - 1900) * DAYS_IN_YEAR
+
+  // The 1904 baseline is deprecated, although it's still available to be set manually.
+  // So it still could be encountered in Excel files created on MacOS, even to this day.
+  // In those cases, Excel adds a special flag to the `.xlsx` file — `<workbook><workbookPr date1904="1"/>...`.
+  // This flag tells the application that it should use the 1904 baseline for numeric date timestamps.
   if (epoch1904) {
-    // Convert the numeric date timestamp from 1904 baseline to 1900 baseline.
-    excelSerialDate += (1904 - 1900) * DAYS_IN_YEAR + JANUARY_0TH_1900_DAY + ERRONEOUS_FEBRUARY_29_1990_DAY
+    // Convert the serial date from `1904` baseline to `1900` baseline.
+    excelSerialDate += EPOCH_1904_OFFSET_IN_EXCEL
   }
 
-  // Before the erroneous February 29th, 1900, there's no extra day to account for:
-  // serial date `1` is January 1st, 1900 and serial date `59` is February 28th, 1900.
-  // A serial date below `1` is a time without a date, and is left as is.
-  // The erroneous February 29th, 1900 itself (`60`) is read as February 28th, 1900.
-  if (excelSerialDate >= 1 && excelSerialDate < 60) {
-    excelSerialDate += 1
-  }
+  // To convert an Excel serial date to a Unix timestamp, we should first calculate
+  // the value of "Unix epoch" (Jan 1st 1970) in Excel's date coordinates.
+  const daysInUnixEpoch = excelSerialDate
+    - ONE_DAY_OFFSET_IN_EXCEL
+    // Account for the erroneous non-existing "February 29th, 1900" day in Excel's date.
+    //
+    // * A serial date below `1` is just "time without date", so it should be left alone
+    //   because it contains no "date" component in it, only time.
+    //
+    // * Before the erroneous non-existing "February 29th, 1900" date, there's nothing to fix:
+    //   serial date `1` is "January 1st, 1900" and serial date `59` is "February 28th, 1900".
+    //
+    // * The erroneous non-existing "February 29th, 1900" date (serial number `60`)
+    //   will be read as "February 28th, 1900".
+    //
+    // * Any date after the erroneous non-existing "February 29th, 1900" date
+    //   should be shifted `1` day backwards.
+    //
+    - (excelSerialDate >= 60 ? MARCH_1ST_1900_ERRONEOUS_OFFSET_IN_EXCEL : 0)
+    // Account for the difference between year 1900 and year 1970, including any leap years.
+    - ((1970 - 1900) * DAYS_IN_YEAR + NUMBER_OF_LEAP_YEARS_BETWEEN_1900_AND_1970)
 
-  const daysBeforeUnixEpoch = JANUARY_0TH_1900_DAY + ERRONEOUS_FEBRUARY_29_1990_DAY + (1970 - 1900) * DAYS_IN_YEAR + NUMBER_OF_LEAP_YEARS_BETWEEN_1900_AND_1970
-
-  return Math.round((excelSerialDate - daysBeforeUnixEpoch) * DAY)
+  // Fix any number precision issues by rounding the date up to the closest millisecond.
+  // https://github.com/catamphetamine/read-excel-file/pull/133
+  //
+  // "Excel saves 2023-01-01 16:00 as 44927.666666666664.
+  //  That float is a tiny bit below the exact value.
+  //  If the code used `Math.floor()`, the result would become
+  //  2023-01-01T15:59:59.999Z instead of 16:00:00.000.
+  //  Same for 25569.1 (02:24 → 02:23:59.999) and
+  //  44927.00001157407 (00:00:01 → 00:00:00.999).
+  //  So it should use `Math.round()`".
+  //
+  return Math.round(daysInUnixEpoch * DAY)
 }

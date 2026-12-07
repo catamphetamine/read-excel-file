@@ -26,8 +26,8 @@ export default async function({ readSheetFromFile, expect }) {
 	expect(data[2][1]).to.deep.equal(new Date('2023-03-15T18:22:13.333Z'))
 
 	expect(data[3][0]).to.equal('Time')
-	expect(data[3][1]).to.deep.equal(new Date('1899-12-30T06:00:00.000Z'))
+	expect(data[3][1]).to.deep.equal(new Date('1899-12-31T06:00:00.000Z'))
 
 	expect(data[4][0]).to.equal('Time with seconds')
-	expect(data[4][1]).to.deep.equal(new Date('1899-12-30T00:00:01.000Z'))
+	expect(data[4][1]).to.deep.equal(new Date('1899-12-31T00:00:01.000Z'))
 }

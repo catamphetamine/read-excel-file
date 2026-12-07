@@ -1,3 +1,8 @@
+9.3.25 / 07.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/140) by [Oba Yang](https://github.com/zzoraemon043). It fixes parsing of Excel dates.
+
 9.3.24 / 06.12.2026
 ==================
 

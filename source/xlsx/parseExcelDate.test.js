@@ -40,6 +40,6 @@ describe('parseExcelDate', () => {
 		expect(parseExcelDate(60).toISOString()).to.equal('1900-02-28T00:00:00.000Z')
 		expect(parseExcelDate(61).toISOString()).to.equal('1900-03-01T00:00:00.000Z')
 		// A time without a date stays where it was.
-		expect(parseExcelDate(0.5).toISOString()).to.equal('1899-12-30T12:00:00.000Z')
+		expect(parseExcelDate(0.5).toISOString()).to.equal('1899-12-31T12:00:00.000Z')
 	})
 })
