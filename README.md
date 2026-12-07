@@ -1029,7 +1029,7 @@ Finally, one could go even further with the "streaming" approach and output not 
 * [Osama Ansar](https://github.com/OsamaAnsar) — Decode `_x`-encoded strings ([1](https://github.com/catamphetamine/read-excel-file/pull/126)). Fixed parsing artificial boolean values `"true"`/`"false"` ([1](https://github.com/catamphetamine/read-excel-file/pull/127)).
 * [Jakub Stasiak](https://github.com/jstasiak) — Support `ArrayBufferView` input ([1](https://github.com/catamphetamine/read-excel-file/pull/130))
 * [Koh Hom(Xu Feng)](https://github.com/clean99) — Fixed sheet names that're equal to javascript object prototype property names ([1](https://github.com/catamphetamine/read-excel-file/pull/138))
-* [Oba Yang](https://github.com/zzoraemon043) — Fixed reading cells that're formatted with Japanese or Taiwanese era dates ([1](https://github.com/catamphetamine/read-excel-file/pull/137)). Fixed reading cells of type date ([1](https://github.com/catamphetamine/read-excel-file/pull/139)).
+* [Oba Yang](https://github.com/zzoraemon043) — Fixed reading cells that're formatted with Japanese or Taiwanese era dates ([1](https://github.com/catamphetamine/read-excel-file/pull/137)). Fixed reading cells of type date ([1](https://github.com/catamphetamine/read-excel-file/pull/139)). Fixed reading "serial" date timestamps ([1](https://github.com/catamphetamine/read-excel-file/pull/140)).
 * [bardrop](https://github.com/bardrop) — Fixed rounding of Excel Date serial numbers ([1](https://github.com/catamphetamine/read-excel-file/pull/133))
 * [Rúben Aguiar](https://github.com/raguiar9080) — Fixed reading cells that have no address specified ([1](https://github.com/catamphetamine/read-excel-file/pull/132))
 

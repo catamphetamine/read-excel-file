@@ -326,5 +326,7 @@ function isFlateError(error) {
 	// return error instanceof FlateError
 
 	// Here, it attempts to guess if an `error` is a `FlateError` by checking if `error.code` is a `number`.
+	// Detecting `FlateError` this way was also officially confirmed by the developer himself:
+	// https://github.com/101arrowz/fflate/issues/290#issuecomment-7474085185
 	return typeof error.code === 'number'
 }

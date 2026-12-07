@@ -23,9 +23,9 @@ describe('parseDateString', () => {
 	})
 
 	it('should parse a time the same way as a "serial" date less than 1', () => {
-		expect(parseDateString('06:00:00.000')).to.deep.equal(new Date('1899-12-30T06:00:00.000Z'))
-		expect(parseDateString('00:00:01.0000000000000023075')).to.deep.equal(new Date('1899-12-30T00:00:01.000Z'))
-		expect(parseDateString('23:59')).to.deep.equal(new Date('1899-12-30T23:59:00.000Z'))
+		expect(parseDateString('06:00:00.000')).to.deep.equal(new Date('1899-12-31T06:00:00.000Z'))
+		expect(parseDateString('00:00:01.0000000000000023075')).to.deep.equal(new Date('1899-12-31T00:00:01.000Z'))
+		expect(parseDateString('23:59')).to.deep.equal(new Date('1899-12-31T23:59:00.000Z'))
 	})
 
 	it('should parse a time the same way as a "serial" date less than 1 (1904 baseline)', () => {
