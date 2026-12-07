@@ -128,6 +128,14 @@ export default function parseExcelTimestamp(excelSerialDate, epoch1904) {
     excelSerialDate += (1904 - 1900) * DAYS_IN_YEAR + JANUARY_0TH_1900_DAY + ERRONEOUS_FEBRUARY_29_1990_DAY
   }
 
+  // Before the erroneous February 29th, 1900, there's no extra day to account for:
+  // serial date `1` is January 1st, 1900 and serial date `59` is February 28th, 1900.
+  // A serial date below `1` is a time without a date, and is left as is.
+  // The erroneous February 29th, 1900 itself (`60`) is read as February 28th, 1900.
+  if (excelSerialDate >= 1 && excelSerialDate < 60) {
+    excelSerialDate += 1
+  }
+
   const daysBeforeUnixEpoch = JANUARY_0TH_1900_DAY + ERRONEOUS_FEBRUARY_29_1990_DAY + (1970 - 1900) * DAYS_IN_YEAR + NUMBER_OF_LEAP_YEARS_BETWEEN_1900_AND_1970
 
   return Math.round((excelSerialDate - daysBeforeUnixEpoch) * DAY)
