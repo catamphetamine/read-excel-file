@@ -451,6 +451,36 @@ describe('parseSheetDataWithPerRowErrors', () => {
 		}])
 	})
 
+	it('should parse integers that don\'t fit in 32 bits', () => {
+		// For example, EAN-13 barcodes.
+		const results = parseSheetDataWithPerRowErrors([
+			[
+				'BARCODE'
+			], [
+				4006381333931
+			], [
+				'4006381333931'
+			]
+		], {
+			barcode: {
+				column: 'BARCODE',
+				type: Integer
+			}
+		})
+
+		expect(results.length).to.equal(2)
+
+		expect(results[0].errors).to.be.undefined
+		expect(results[0].object).to.deep.equal({
+			barcode: 4006381333931
+		})
+
+		expect(results[1].errors).to.be.undefined
+		expect(results[1].object).to.deep.equal({
+			barcode: 4006381333931
+		})
+	})
+
 	it('should parse URLs', () => {
 		const results = parseSheetDataWithPerRowErrors([
 			[
