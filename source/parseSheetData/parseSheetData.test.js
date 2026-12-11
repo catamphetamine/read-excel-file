@@ -451,6 +451,8 @@ describe('parseSheetDataWithPerRowErrors', () => {
 		}])
 	})
 
+	// This test was originally submitted by `bardrop`:
+	// https://github.com/catamphetamine/read-excel-file/pull/142
 	it('should parse integers that don\'t fit in 32 bits', () => {
 		// For example, EAN-13 barcodes.
 		const results = parseSheetDataWithPerRowErrors([
