@@ -1,3 +1,8 @@
+9.3.26 / 11.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/142) by [bardrop](https://github.com/bardrop). It fixes parsing of `Integer`s larger than 32 bits, that is every whole number above `2147483647` or below `-2147483648`.
+
 9.3.25 / 07.12.2026
 ==================
 
