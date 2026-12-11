@@ -50,7 +50,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "saxen": "^11.1.0",
     "unzipper-esm": "^0.13.3",
     "worker-f": "^0.1.12"

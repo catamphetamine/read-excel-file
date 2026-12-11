@@ -9,7 +9,7 @@ import InvalidSpreadsheetError from '../xlsx/InvalidSpreadsheetError.js'
  * @param {function} [onOpenTag]
  * @param {function} [onCloseTag]
  * @param {function} [onText]
- * @param {function} [onProgress] — If defined, will be called every time it finishes parsing yet another chunk of XML.
+ * @param {function} [onProgress] — If defined, will be called every time it finishes parsing yet another chunk of the input XML.
  * @returns {Promise<void>} Returns a `Promise` that resolves to nothing. Inspect the passed `state` argument for changes.
  */
 export default function parseXml(xml, state, onOpenTag, onCloseTag, onText, onProgress) {
