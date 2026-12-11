@@ -13,6 +13,12 @@ describe('parseXmlStream', () => {
 		expect(await parseXmlTextContent('<r><t>&lt;a&gt; &amp; &quot;b&quot; &apos;c&apos;</t></r>')).to.equal('<a> & "b" \'c\'')
 	})
 
+	it('should read CDATA sections in text', async () => {
+		// Character references aren't decoded in a CDATA section.
+		expect(await parseXmlTextContent('<r><t><![CDATA[<a> & &amp;]]></t></r>')).to.equal('<a> & &amp;')
+		expect(await parseXmlTextContent('<r><t>a &amp; <![CDATA[b & ]]>c</t></r>')).to.equal('a & b & c')
+	})
+
 	it('should pass text without character references through unchanged', async () => {
 		expect(await parseXmlTextContent('<r><t>abc</t></r>')).to.equal('abc')
 	})

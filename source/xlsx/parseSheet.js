@@ -608,18 +608,18 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
 
   function onTextInCell(text, state) {
     if (state.v) {
-      state.vText = text
+      // The text content of a `<v/>` element could come in several pieces
+      // when there're CDATA sections or comments in it.
+      state.vText = (state.vText || '') + text
     } else if (state.is) {
       if (state.rPh) {
         // Ignore anything inside `<rPh/>` tags
       } else if (state.t) {
-        if (state.r) {
-          // An `<r/>` element could contain multiple `<t/>` elements,
-          // the text content from all of which should be concatenated.
-          state.inlineString += text
-        } else {
-          state.inlineString = text
-        }
+        // There could be multiple `<t/>` elements when there're `<r/>` elements,
+        // the text content from all of which should be concatenated.
+        // Also, the text content of a single `<t/>` element could come in several pieces
+        // when there're CDATA sections or comments in it.
+        state.inlineString += text
       }
     }
   }
