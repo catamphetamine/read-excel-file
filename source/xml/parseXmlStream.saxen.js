@@ -7,7 +7,7 @@
 // because `Parser` is not a "self-contained" function.
 //
 // import { Parser } from 'saxen'
-import Parser from '../saxen/parser.js'
+import Parser from './saxen/parser.js'
 
 /**
  * Parses XML markup in a streaming fashion by calling the supplied callback functions as the XML markup is being input.

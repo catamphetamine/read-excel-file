@@ -450,13 +450,15 @@ await readExcelFile(file, { worker: false })
 await readSheet(file, { worker: false })
 ```
 
-## Workers and Content Security Policy
+## Content Security Policy
 
-There're some websites that choose to define a strict [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP), preventing the page from accessing non-pre-approved URLs. If your website does that, then you might get an error:
+If you happen to get this error:
 
 > Content-Security-Policy: The page's settings blocked a worker script (worker-src) at blob:… because it violates the following directive: "…"
 
-To fix it, you'll have to [explicitly](https://centralcsp.com/en/blog/csp-blob-scheme) allow `"blob":` URLs in your `Content-Security-Policy` header:
+Then it means that your website has been configured with an overly-strict [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP), preventing the page from accessing non-pre-approved URLs.
+
+To fix that, you'll have to [explicitly](https://centralcsp.com/en/blog/csp-blob-scheme) allow `"blob":` URLs in your `Content-Security-Policy` header:
 
 ```
 Content-Security-Policy: worker-src 'self' blob:
@@ -475,6 +477,8 @@ readExcelFile(file, { trim: false })
 ## Dates
 
 `.xlsx` file format has no type for dates. It simply stores dates as regular numbers, and then assigns a date-specific formatting template to those numbers. So telling a number from a date is not always a trivial task, but so far it seems to work correctly.
+
+`.xlsx` file format also has no type for "time". Same as with dates, it simply stores time as a regular number, and then assigns a time-specific formatting template to that number. So telling time from a number or a date is not always a trivial task. Currently, it reads time as a regular date, with the date component being `December 31, 1899` (or `January 1, 1904`), because javascript doesn't have a dedicated type for "time".
 
 <!-- So any `.xlsx` file reader, including this one, has to simply guess if it's a number or a date by analyzing the template. So far, this package seems to guess correctly. -->
 
