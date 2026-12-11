@@ -22,7 +22,7 @@ describe('parseExcelDate', () => {
 	it('should parse time specified as an Excel "serial" date (1904 baseline)', () => {
 		// It should use the `1904` baseline for time-only dates when `date1904="1"` flag is set.
 		// https://github.com/catamphetamine/read-excel-file/issues/141
-		expect(parseExcelDate(0.25, true)).to.deep.equal('1904-01-01T06:00:00.000Z')
+		expect(parseExcelDate(0.25, true).toISOString()).to.equal('1904-01-01T06:00:00.000Z')
 	})
 
 	it('should not lose a millisecond to floating-point error in the time part', () => {
