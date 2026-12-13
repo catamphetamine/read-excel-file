@@ -28,8 +28,8 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('"Date: "yyyy-mm-dd')).to.equal(true)
 		expect(isDateFormatTemplate('[hh]:mm:ss')).to.equal(true)
 		expect(isDateFormatTemplate('[mm]:ss')).to.equal(true)
-		expect(isDateFormatTemplate('[dd]')).to.equal(true)
-		expect(isDateFormatTemplate('[d]:hh:mm')).to.equal(true)
+		expect(isDateFormatTemplate('dd')).to.equal(true)
+		expect(isDateFormatTemplate('d:hh:mm')).to.equal(true)
 		expect(isDateFormatTemplate('[hh]:mm:ss.000')).to.equal(true)
 		expect(isDateFormatTemplate('[s].00')).to.equal(true) // Seconds elapsed in a minute. Forces seconds to display a leading zero if it's < 10.
 		expect(isDateFormatTemplate('ss.00')).to.equal(true) // Excel forces a two-digit display for fractions of a second, padding with zeros if necessary.

@@ -1,3 +1,8 @@
+9.3.27 / 13.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/143) by [Oba Yang](https://github.com/zzoraemon043). It fixes detection of date formatting templates that include "elapsed time" tokens with more than two letters like `[sss]`, `[ssss]`, etc.
+
 9.3.26 / 11.12.2026
 ==================
 
