@@ -209,6 +209,52 @@ function indexOfInvalidCharRef(s, start) {
   return -1;
 }
 
+/**
+ * Check whether a non-ASCII UTF-16 code unit is a valid first
+ * character of an XML name, cf. https://www.w3.org/TR/xml/#NT-NameStartChar.
+ *
+ * Code points beyond the BMP are accepted by their high surrogate;
+ * the low surrogate is accepted by `isNonAsciiNameChar`.
+ *
+ * @param {number} w
+ *
+ * @return {boolean}
+ */
+function isNonAsciiNameStartChar(w) {
+  return (
+    w > 0xBF && w < 0xD7 ||
+    w > 0xD7 && w < 0xF7 ||
+    w > 0xF7 && w < 0x300 ||
+    w > 0x36F && w < 0x37E ||
+    w > 0x37E && w < 0x2000 ||
+    w > 0x200B && w < 0x200E ||
+    w > 0x206F && w < 0x2190 ||
+    w > 0x2BFF && w < 0x2FF0 ||
+    w > 0x3000 && w < 0xD800 ||
+    w > 0xD7FF && w < 0xDB80 || // high surrogate of [#x10000-#xEFFFF]
+    w > 0xF8FF && w < 0xFDD0 ||
+    w > 0xFDEF && w < 0xFFFE
+  );
+}
+
+/**
+ * Check whether a non-ASCII UTF-16 code unit is a valid
+ * character of an XML name, cf. https://www.w3.org/TR/xml/#NT-NameChar.
+ *
+ * @param {number} w
+ *
+ * @return {boolean}
+ */
+function isNonAsciiNameChar(w) {
+  return (
+    isNonAsciiNameStartChar(w) ||
+    w === 0xB7 ||
+    w > 0x2FF && w < 0x370 ||
+    w > 0x203E && w < 0x2041 ||
+    w > 0xDBFF && w < 0xE000 // low surrogate
+  );
+}
+
 function noopGetContext() {
   return { line: 0, column: 0 };
 }
@@ -629,7 +675,7 @@ function Parser(options) {
 
         // wait for non whitespace character
         if (w < 65 || w > 122 || (w > 90 && w < 97)) {
-          if (w !== 95 && w !== 58) { // char 95"_" 58":"
+          if (w !== 95 && w !== 58 && !(w > 127 && isNonAsciiNameStartChar(w))) { // char 95"_" 58":"
             handleWarning('illegal first char attribute name');
             skipAttr = true;
           }
@@ -645,7 +691,8 @@ function Parser(options) {
             w > 47 && w < 59 ||
             w === 46 || // '.'
             w === 45 || // '-'
-            w === 95 // '_'
+            w === 95 || // '_'
+            w > 127 && isNonAsciiNameChar(w)
           ) {
             continue;
           }
@@ -1201,14 +1248,14 @@ function Parser(options) {
           tagEnd = false;
         }
 
-        if (!(w > 96 && w < 123 || w > 64 && w < 91 || w === 95 || w === 58)) { // char 95"_" 58":"
+        if (!(w > 96 && w < 123 || w > 64 && w < 91 || w === 95 || w === 58 || w > 127 && isNonAsciiNameStartChar(w))) { // char 95"_" 58":"
           return handleError('illegal first char nodeName');
         }
 
         for (q = 1, y = x.length; q < y; q++) {
           w = x.charCodeAt(q);
 
-          if (w > 96 && w < 123 || w > 64 && w < 91 || w > 47 && w < 59 || w === 45 || w === 95 || w == 46) {
+          if (w > 96 && w < 123 || w > 64 && w < 91 || w > 47 && w < 59 || w === 45 || w === 95 || w == 46 || w > 127 && isNonAsciiNameChar(w)) {
             continue;
           }
 

@@ -159,7 +159,8 @@ export function isDateFormatTemplate(template) {
     //
     template = template.replace(/"[^"]*"/g, ' ')
 
-    // Remove ".0" or ".00" or ".000" tokens from the format template.
+    // Remove any ".0" or ".00" or ".000" tokens from the time portion of the format template.
+    // The time portion looks something like "[ss].000" or "ss.00" or "s,0".
     //
     // * Adding ".0" after "s" tells Excel to displays the fractional part of a second
     //   rounded to one decimal place (tenths). For example, a template "mm:ss.0"
@@ -179,6 +180,13 @@ export function isDateFormatTemplate(template) {
     // Sidenote: The character before `00` or `000` could not only be `.` but also `,`
     // depending on the system's language settings (European regions use `,`).
     //
+    // Sidenote: An elapsed time token in square brackets could have any number of letters:
+    // "[s]", "[ss]", "[sss]", "[ssss]", etc. For example, "[ssss]" displays the total
+    // elapsed seconds formatted with leading zeros to a minimum width of four digits.
+    //
+    // would be pointless, Mircrosoft Excel still classifies such tokens as valid ones,
+    // and falls back to same but two-letter ones.
+    //
     // Such tokens are also used in general number formats, so they're not exclusive to dates.
     // For example, ".000" token forces a number to display exactly three decimal places,
     // padding with zeros if necessary and rounding if there are more.
@@ -189,23 +197,32 @@ export function isDateFormatTemplate(template) {
     // at the clean-up stage, because their presence can't be a deciding factor
     // when telling if a given template corresponds to a date or not.
     //
-    // An elapsed time token in square brackets could have any number of letters: `[sss].000`.
+    // P.S. Such postfix is not only used with "s" units, but also with "m" or "h":
+    // "[mm].000" and "[hh].000" are both valid formats.
     //
-    template = template.replace(/(\[([smhd])\2*\]|[smhd]{1,2})[\.\,]00?0?/g, '$1')
+    // P.P.S. The "\2" part of the reg exp below is called a "backreference", and "\2*" basically means
+    // any number of occurences of the "([smh])" capture group, so "([smh])\2*" matches "s", "ss", "sss",
+    // "ssss", etc, but it won't match "sm" or "mhh".
+    //
+    template = template.replace(/(\[([smh])\2*\]|[smh]{1,2})[\.\,]00?0?/g, '$1')
 
     // Replace elapsed time brackets with regular time tokens.
     //
     // Formats like `[h]:mm:ss` or `[m]:ss` explicitly represent durations (elapsed time)
     // rather than standard calendar dates, but they are parsed under the Date/Time engine
-    // umbrella in Excel. The presence of `[d]` or `[h]` or `[m]` or `[s]` with square brackets
+    // umbrella in Excel. The presence of `[h]` or `[m]` or `[s]` with square brackets
     // (or same tokens with duplicate letters like `[ss]` that conditionally add a leading zero)
     // automatically  categorizes it as a Time format.
     //
-    // Excel doesn't limit the number of letters in such tokens: `[hhh]`, `[mmmm]` or `[sss]`
-    // are valid too, and Excel keeps them as is when saving a file. Such a token is replaced
-    // with a single letter because the number of letters only sets the minimum width.
+    // Sidenote: An elapsed time token in square brackets could have any number of letters:
+    // "[s]", "[ss]", "[sss]", "[ssss]", etc. For example, "[ssss]" displays the total
+    // elapsed seconds formatted with leading zeros to a minimum width of four digits.
     //
-    template = template.replace(/\[([smhd])\1*\]/g, '$1')
+    // P.S. The "\1" part of the reg exp below is called a "backreference", and "\1*" basically means
+    // any number of occurences of the "([smh])" capture group, so "([smh])\1*" matches "s", "ss", "sss",
+    // "ssss", etc, but it won't match "sm" or "mhh".
+    //
+    template = template.replace(/\[([smh])\1*\]/g, '$1')
 
     // Remove any prefixes from the format template.
     //
