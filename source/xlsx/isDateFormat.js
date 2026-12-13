@@ -189,7 +189,9 @@ export function isDateFormatTemplate(template) {
     // at the clean-up stage, because their presence can't be a deciding factor
     // when telling if a given template corresponds to a date or not.
     //
-    template = template.replace(/(\[?[smhd]{1,2}\]?)[\.\,]00?0?/g, '$1')
+    // An elapsed time token in square brackets could have any number of letters: `[sss].000`.
+    //
+    template = template.replace(/(\[([smhd])\2*\]|[smhd]{1,2})[\.\,]00?0?/g, '$1')
 
     // Replace elapsed time brackets with regular time tokens.
     //
@@ -199,7 +201,11 @@ export function isDateFormatTemplate(template) {
     // (or same tokens with duplicate letters like `[ss]` that conditionally add a leading zero)
     // automatically  categorizes it as a Time format.
     //
-    template = template.replace(/\[([smhd]{1,2})\]/g, '$1')
+    // Excel doesn't limit the number of letters in such tokens: `[hhh]`, `[mmmm]` or `[sss]`
+    // are valid too, and Excel keeps them as is when saving a file. Such a token is replaced
+    // with a single letter because the number of letters only sets the minimum width.
+    //
+    template = template.replace(/\[([smhd])\1*\]/g, '$1')
 
     // Remove any prefixes from the format template.
     //
