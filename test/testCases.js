@@ -20,7 +20,7 @@ export default [
 		description: 'should parse dates that\'re written as `<c t="d">` rather than `<c t="n">`'
 	},
 	{
-		name: 'cell-of-type-date-1904',
+		name: 'cell-of-type-date-just-time-string-in-epoch-1904',
 		description: 'should parse time-only `<c t="d">` values using the 1904 baseline when `date1904="1"` flag is set'
 	},
 	{
