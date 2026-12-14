@@ -198,7 +198,7 @@ export default function parseCell(
       if (!v) {
         return EMPTY_CELL
       }
-      const parsedDate = parseDateString(v)
+      const parsedDate = parseDateString(v, epoch1904)
       if (isNaN(parsedDate.valueOf())) {
         return 'VALUE_INVALID'
       }
