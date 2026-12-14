@@ -1,3 +1,8 @@
+9.3.28 / 14.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/144) by [Oba Yang](https://github.com/zzoraemon043). It fixes parsing of ISO time strings when using `1904` year as a baseline.
+
 9.3.27 / 13.12.2026
 ==================
 
