@@ -63,6 +63,21 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('[$-404]gggee"年"m"月"d"日"')).to.equal(true)
 		expect(isDateFormatTemplate('ggg')).to.equal(true)
 		expect(isDateFormatTemplate('g')).to.equal(true)
+		// Date tokens written next to each other without a separator.
+		// Example: `yyyymmdd` displays "20251216".
+		expect(isDateFormatTemplate('yyyymmdd')).to.equal(true)
+		expect(isDateFormatTemplate('yyyymmdd;@')).to.equal(true)
+		expect(isDateFormatTemplate('yymmdd')).to.equal(true)
+		expect(isDateFormatTemplate('ddmmyyyy')).to.equal(true)
+		expect(isDateFormatTemplate('yyyymm')).to.equal(true)
+		expect(isDateFormatTemplate('hhmm')).to.equal(true)
+		expect(isDateFormatTemplate('hhmmss')).to.equal(true)
+		expect(isDateFormatTemplate('mmss.0')).to.equal(true)
+		expect(isDateFormatTemplate('yyyymmddhhmmss')).to.equal(true)
+		expect(isDateFormatTemplate('dmmm')).to.equal(true)
+		expect(isDateFormatTemplate('mmmyy')).to.equal(true)
+		expect(isDateFormatTemplate('hhmmAM/PM')).to.equal(true)
+		expect(isDateFormatTemplate('[$-804]aaaammdd')).to.equal(true)
 	})
 
 	it('should detect non-date format', () => {
@@ -83,5 +98,8 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('General')).to.equal(false)
 		expect(isDateFormatTemplate('[Green]0.00')).to.equal(false)
 		expect(isDateFormatTemplate('[hms]')).to.equal(false)
+		expect(isDateFormatTemplate('0.00E+00')).to.equal(false)
+		expect(isDateFormatTemplate('##0.0E+0')).to.equal(false)
+		expect(isDateFormatTemplate('dmy0')).to.equal(false)
 	})
 })
