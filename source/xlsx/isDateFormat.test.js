@@ -34,6 +34,7 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('[s].00')).to.equal(true) // Seconds elapsed in a minute. Forces seconds to display a leading zero if it's < 10.
 		expect(isDateFormatTemplate('ss.00')).to.equal(true) // Excel forces a two-digit display for fractions of a second, padding with zeros if necessary.
 		expect(isDateFormatTemplate('[m]:ss')).to.equal(true)
+
 		// Excel accepts elapsed time tokens with any number of letters
 		// and keeps them as is when saving a file: `[hhh]`, `[mmmm]`, `[sss].000`.
 		expect(isDateFormatTemplate('[hhh]')).to.equal(true)
@@ -46,6 +47,7 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('[ssss].0')).to.equal(true)
 		expect(isDateFormatTemplate('[hhh]:mm')).to.equal(true)
 		expect(isDateFormatTemplate('[mmm]:ss.00')).to.equal(true)
+
 		expect(isDateFormatTemplate('d "days"')).to.equal(true)
 		expect(isDateFormatTemplate('[>100]"Future: "d/m/yy;[<50]"Past: "d/m/yy;0 "Current: "d/m/yy')).to.equal(true)
 		expect(isDateFormatTemplate('[DBNum1][$-404]yyyy"年"m"月"d"日";@')).to.equal(true)
@@ -63,6 +65,7 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('[$-404]gggee"年"m"月"d"日"')).to.equal(true)
 		expect(isDateFormatTemplate('ggg')).to.equal(true)
 		expect(isDateFormatTemplate('g')).to.equal(true)
+
 		// Date tokens written next to each other without a separator.
 		// Example: `yyyymmdd` displays "20251216".
 		expect(isDateFormatTemplate('yyyymmdd')).to.equal(true)
