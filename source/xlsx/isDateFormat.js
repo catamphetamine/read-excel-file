@@ -357,32 +357,23 @@ export function isDateFormatTemplate(template) {
       // In order to make a certain guess and avoid "false positives", it should treat any
       // unexpected situations as "not a date template" so that it doesn't accidentally
       // interpret numbers as dates, which users wouldn't want.
-      : tokens.every(isDateFormatToken)
-  }
-
-  /**
-   * Tells if a given token is a date format token or a few of those written next to each other.
-   * @param {string} token
-   * @returns {boolean}
-   */
-  function isDateFormatToken(token) {
-    if (DATE_FORMAT_TEMPLATE_TOKENS.indexOf(token) >= 0) {
-      return true
-    }
-    // Date format tokens could be written next to each other without any separator.
-    // Example: `yyyymmdd` displays "20251216", `hhmm` displays "1330".
-    // In that case, every run of the same letter should be a valid date format token.
-    // Example: "yyyymmdd" → ["yyyy", "mm", "dd"].
-    //
-    // A token that has anything else than letters in it, such as "0" in "00e",
-    // is not split because it could only come from a numeric format.
-    //
-    // The "\1" part of the reg exp below is called a "backreference", and "\1*" basically means
-    // any number of occurences of the "([a-z])" capture group, so "([a-z])\1*" matches "y", "yy",
-    // "yyyy", etc, but it won't match "ym".
-    //
-    return /^[a-z]+$/.test(token) &&
-      token.match(/([a-z])\1*/g).every(_ => DATE_FORMAT_TEMPLATE_TOKENS.indexOf(_) >= 0)
+      : tokens.every((token) => {
+        return DATE_FORMAT_TEMPLATE_ATOMIC_TOKENS.indexOf(token) >= 0 ||
+          // Date format tokens could be written next to each other without any separator.
+          // Example: `yyyymmdd` displays "20251216", `hhmm` displays "1330".
+          // In that case, every run of the same letter should be a valid date format token.
+          // Example: "yyyymmdd" → ["yyyy", "mm", "dd"].
+          //
+          // A token that has anything else than letters in it, such as "0" in "00e",
+          // is not split because it could only come from a numeric format.
+          //
+          // The "\1" part of the reg exp below is called a "backreference", and "\1*" basically means
+          // any number of occurences of the "([a-z])" capture group, so "([a-z])\1*" matches "y", "yy",
+          // "yyyy", etc, but it won't match "ym".
+          //
+          /^[a-z]+$/.test(token) &&
+            token.match(/([a-z])\1*/g).every(_ => DATE_FORMAT_TEMPLATE_ATOMIC_TOKENS.indexOf(_) >= 0)
+      })
   }
 }
 
@@ -391,7 +382,7 @@ export function isDateFormatTemplate(template) {
 //
 // This is exported only to be specified in `worker-f` dependencies.
 //
-export const DATE_FORMAT_TEMPLATE_TOKENS = [
+export const DATE_FORMAT_TEMPLATE_ATOMIC_TOKENS = [
   // Seconds.
   's',
   // Seconds (min two digits). Example: "05".
