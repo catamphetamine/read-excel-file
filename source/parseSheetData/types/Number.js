@@ -12,7 +12,9 @@ export default function NumberType(value) {
   if (typeof value === 'string') {
     const stringifiedValue = value
     value = Number(value)
-    if (String(value) !== stringifiedValue) {
+    // Compare with the string written without trailing zeros in the fractional part
+    // so that a text cell like "1.50" or "2.0" is read as a number too.
+    if (String(value) !== removeTrailingFractionalZeros(stringifiedValue)) {
       throw new InvalidError('not_a_number')
     }
   }
@@ -36,3 +38,14 @@ export default function NumberType(value) {
   }
   return value
 }
+
+// "1.50" → "1.5", "2.0" → "2". Other strings are returned as is.
+function removeTrailingFractionalZeros(string) {
+  const match = TRAILING_FRACTIONAL_ZEROS_REGEXP.exec(string)
+  if (match) {
+    return match[2] ? match[1] + '.' + match[2] : match[1]
+  }
+  return string
+}
+
+const TRAILING_FRACTIONAL_ZEROS_REGEXP = /^(-?\d+)\.(\d*?)0+$/
