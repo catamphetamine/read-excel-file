@@ -108,192 +108,41 @@ Also check out [`write-excel-file`](https://www.npmjs.com/package/write-excel-fi
 npm install read-excel-file
 ```
 
-Alternatively, it could be included on a web page [directly](#cdn) via a `<script/>` tag.
-
-## How to Use
-
-Suppose there's an `.xlsx` file:
-
-| Name       | Date of Birth | Married | Kids |
-| ---------- | ------------- | ------- | ---- |
-| John Smith | 1/1/1995      | TRUE    | 3    |
-| Kate Brown | 3/1/2010      | FALSE   | 0    |
-
-That file could be represented as an array of rows, each row being an array of cells — they call it a "2D array":
-
-```js
-[
-  ['Name', 'Date of Birth', 'Married', 'Kids'],
-  ['John Smith', 1995-01-01T00:00:00.000Z, true, 3],
-  ['Kate Brown', 2010-03-01T00:00:00.000Z, false, 0]
-]
-```
-
-Or it could be represented as an array of JSON objects:
-
-```js
-[
-  {
-    name: 'John Smith',
-    dateOfBirth: 1995-01-01T00:00:00.000Z,
-    married: true,
-    kids: 3
-  },
-  {
-    name: 'Kate Brown',
-    dateOfBirth: 2010-03-01T00:00:00.000Z,
-    married: false,
-    kids: 0
-  }
-]
-```
-
-So we could read it both ways.
-
-First, we'll look at the first approach, then the second.
-
-## Read as 2D Array
-
-Let's say you prefer reading an `.xlsx` file as a 2D array.
-
-Here's how to do it using `readSheet()` function:
-
-```js
-import { readSheet } from 'read-excel-file/node'
-
-await readSheet(file) ===
-[
-  ['Name', 'Date of Birth', 'Married', 'Kids'],
-  ['John Smith', 1995-01-01T00:00:00.000Z, true, 3],
-  ['Kate Brown', 2010-03-01T00:00:00.000Z, false, 0]
-]
-```
-
-\* We `import` the function from `read-excel-file/node` because we plan to run it in Node.js. See [all supported environments](#import).
-
-The result is an array of rows. Each row is an array of values — `string`, `number`, `boolean` or `Date`.
-
-<!-- It's same as the default exported function shown above with the only difference that it returns just `data` instead of `[{ name: 'Sheet1', data }]`, so it's just a bit simpler to use. It has an optional second argument — `sheet` — which could be a sheet number (starting from `1`) or a sheet name. By default, it reads the first sheet. -->
-
-If an `.xlsx` file has multiple sheets, then you could pass a second argument — `sheet` — which could be a sheet number (starting from `1`) or a sheet name. By default, it always reads the first sheet.
-
-If an `.xlsx` file has multiple sheets and you need to read all of them, use the default exported function instead of `readSheet()`.
-
-<details>
-<summary>Example: Reading all sheets.</summary>
-
-######
-
-```js
-import readExcelFile from 'read-excel-file/node'
-
-await readExcelFile(file) ===
-[{
-  sheet: 'Sheet1',
-  data: [
-    ['Name', ...],
-    ['John Smith', ...],
-    ['Kate Brown', ...]
-  ]
-}, {
-  sheet: 'Sheet2',
-  data: ...
-}]
-```
-</details>
-
-<!--
-The result is a non-empty array of "sheets". Each "sheet" is an object with properties:
-* `sheet` — Sheet name.
-  * Example: `"Sheet1"`
-* `data` — Sheet data. An array of rows. Each row is an array of values — `string`, `number`, `boolean` or `Date`.
-  * Example: `[ ['Name','Age'], ['John Smith',30], ['Kate Brown',15] ]`
--->
-
-## Read as Objects
-
-Reading an `.xlsx` file as a 2D array is perfectly fine for a machine or an AI agent but not really  convenient for a human. Humans are more comfortable accessing the data in the form of JSON objects with named properties rather than just "raw" 2D arrays.
-
-So let's say that a sheet that you'd like to read has a simple "table" structure:
-* The first row is a "header" row (column titles)
-* The other rows are "data" rows (values for those columns)
-
-Like this:
-
-| Name       | Date of Birth | Married | Kids |
-| ---------- | ------------- | ------- | ---- |
-| John Smith | 1/1/1995      | TRUE    | 3    |
-| Kate Brown | 3/1/2010      | FALSE   | 0    |
-
-Then you just define a "schema" for the desired JSON object, i.e. you outline the shape of the desired object, telling it to pull each property from a specific column. Like this:
-
-```js
-const schema = {
-  name: 'Name',
-  dateOfBirth: 'Date of Birth',
-  married: 'Married',
-  kids: 'Kids'
-}
-```
-
-And then pass that `schema` to the <!-- [aforementioned](#read-as-2d-array) --> `readSheet()` function, making it return the data as JSON objects:
-
-```js
-const { objects } = await readSheet(file, { schema })
-```
-
-```js
-objects === [
-  {
-    name: 'John Smith',
-    dateOfBirth: 1995-01-01T00:00:00.000Z,
-    married: true,
-    kids: 3
-  },
-  {
-    name: 'Kate Brown',
-    dateOfBirth: 2010-03-01T00:00:00.000Z,
-    married: false,
-    kids: 0
-  }
-]
-```
-
-There're also a few more "advanced" features to `schema` such as: support for nested objects, required property validation, value type validation, etc. [Read more](#schema) if you're interested.
+<!-- Alternatively, it could be included on a web page [directly](#cdn) via a `<script/>` tag. -->
 
 ## Import
 
-This package provides a separate `import` path for each different environment, as described below.
-
-### `read-excel-file/browser`
-
-Reads an `.xlsx` file in a browser from a [`File`](https://developer.mozilla.org/en-US/docs/Web/API/File), a [`Blob`](https://developer.mozilla.org/en-US/docs/Web/API/Blob), an [`ArrayBuffer`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer) or an `ArrayBufferView` ([`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray) or [`DataView`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView)).
-
-Example 1: Read from a selected file.
-
-```html
-<input type="file" id="input" />
+```js
+import readExcelFile, { readSheet } from "read-excel-file/..."
 ```
 
+The import `from` path depends on your environment:
+
+<details>
+<summary><code>"read-excel-file/browser"</code> — for browser</summary>
+
+######
+
+Possible input: [`File`](https://developer.mozilla.org/en-US/docs/Web/API/File), [`Blob`](https://developer.mozilla.org/en-US/docs/Web/API/Blob), [`ArrayBuffer`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer), `ArrayBufferView` ([`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray), [`DataView`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView)).
+
+To read an `.xlsx` file from an `<input type="file"/>`:
+
 ```js
-import { readSheet } from 'read-excel-file/browser'
-
-const input = document.getElementById('input')
-
-input.addEventListener('change', () => {
+inputTypeFile.addEventListener('change', (event) => {
   const data = await readSheet(event.target.files[0])
 })
 ```
 
-Example 2: Read from a URL.
+<!--
+To read an `.xlsx` file from a URL:
 
 ```js
-import { readSheet } from 'read-excel-file/browser'
-
 const response = await fetch('https://example.com/spreadsheet.xlsx')
 const blob = await response.blob()
 const data = await readSheet(blob)
 ```
+-->
+</details>
 
 <!--
 <details>
@@ -305,35 +154,53 @@ const data = await readSheet(blob)
 </details>
 -->
 
-### `read-excel-file/node`
+<details>
+<summary><code>"read-excel-file/node"</code> — for Node.js</summary>
 
-Reads an `.xlsx` file in Node.js from a file path, a [`Stream`](https://nodejs.org/api/stream.html), a [`Buffer`](https://nodejs.org/api/buffer.html), a [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob), an [`ArrayBuffer`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer) or an `ArrayBufferView` ([`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray) or [`DataView`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView)).
+######
 
-Example 1: Read from a file path.
+Possible input: `string`, [`Stream`](https://nodejs.org/api/stream.html), [`Buffer`](https://nodejs.org/api/buffer.html), [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob), [`ArrayBuffer`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer), `ArrayBufferView` ([`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray), [`DataView`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView)).
 
-```js
-import { readSheet } from 'read-excel-file/node'
-
-const data = await readSheet('/path/to/file')
-```
-
-Example 2: Read from a [`Stream`](https://nodejs.org/api/stream.html)
+To read an `.xlsx` file from a filesystem path:
 
 ```js
-import { readSheet } from 'read-excel-file/node'
-
-const data = await readSheet(fs.createReadStream('/path/to/file'))
+const data = await readSheet('/path/to/file.xlsx')
 ```
 
-### `read-excel-file/universal`
-
-Reads an `.xlsx` file in any supported environment, such as a browser or Node.js, but comes with a limitation: it can only read from a [`Blob`](https://developer.mozilla.org/en-US/docs/Web/API/Blob), an [`ArrayBuffer`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer), or an `ArrayBufferView` ([`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray) or [`DataView`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView)), which could be a bit less convenient for general use.
+To read an `.xlsx` file from a `Stream`:
 
 ```js
-import { readSheet } from 'read-excel-file/universal'
-
-const data = await readSheet(blob)
+const data = await readSheet(stream)
 ```
+</details>
+
+<details>
+<summary><code>"read-excel-file/universal"</code> — for cross-platform apps (browser, Node.js, etc)</summary>
+
+######
+
+Possible input: [`Blob`](https://developer.mozilla.org/en-US/docs/Web/API/Blob), [`ArrayBuffer`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer), `ArrayBufferView` ([`TypedArray`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray), [`DataView`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView)).
+
+To read an `.xlsx` file from an `ArrayBuffer`:
+
+```js
+const data = await readSheet(arrayBuffer)
+```
+</details>
+
+<details>
+<summary><code>"read-excel-file/universal-single-thread"</code> — for cross-platform apps that don't support <a target="_blank" href="https://developer.mozilla.org/docs/Web/API/Web_Workers_API/Using_web_workers">workers</a></summary>
+
+######
+
+Same as `"read-excel-file/universal"` but doesn't use workers under the hood.
+
+Can be used in "lightweight" environments that don't support workers, such as:
+
+* CloudFlare Workers
+* Vercel Edge Functions
+* AWS Low Latency Runtime.
+</details>
 
 <!-- ## Worker -->
 
@@ -435,36 +302,146 @@ parentPort.on('message', async (file) => {
 </details>
 -->
 
-### `read-excel-file/universal-single-thread`
+## How to Use
 
-Same as `read-excel-file/universal` but doesn't use workers. Can be used in environments that don't support workers, such as: CloudFlare Workers, Vercel Edge Functions, AWS Low Latency Runtime.
+Suppose there's an `.xlsx` file:
 
-## Workers
+| Name       | Date of Birth | Married | Kids |
+| ---------- | ------------- | ------- | ---- |
+| John Smith | 1/1/1995      | TRUE    | 3    |
+| Kate Brown | 3/1/2010      | FALSE   | 0    |
 
-This package uses [workers](https://developer.mozilla.org/docs/Web/API/Web_Workers_API/Using_web_workers) for multi-threading when unzipping an `.xlsx` file (except Node.js) or parsing the `.xml` files inside it. This keeps the main thread from freezing when reading huge spreadsheets, improving app responsiveness.
-
-But if you have an issue with workers, you can just turn them off by passing a `worker: false` option, and it will switch to single-threaded mode.
+You could read it as an array of rows, each row being an array of cells — they call it a "2D array":
 
 ```js
-await readExcelFile(file, { worker: false })
-await readSheet(file, { worker: false })
+await readSheet('file.xlsx') ===
+[
+  ['Name', 'Date of Birth', 'Married', 'Kids'],
+  ['John Smith', 1995-01-01T00:00:00.000Z, true, 3],
+  ['Kate Brown', 2010-03-01T00:00:00.000Z, false, 0]
+]
 ```
 
-## Content Security Policy
+Or you could read it as an array of JSON objects:
 
-If you happen to get this error:
-
-> Content-Security-Policy: The page's settings blocked a worker script (worker-src) at blob:… because it violates the following directive: "…"
-
-Then it means that your website has been configured with an overly-strict [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP), preventing the page from accessing non-pre-approved URLs.
-
-To fix that, you'll have to [explicitly](https://centralcsp.com/en/blog/csp-blob-scheme) allow `"blob":` URLs in your `Content-Security-Policy` header:
-
+```js
+await readSheet('file.xlsx', { schema }) ===
+[
+  {
+    name: 'John Smith',
+    dateOfBirth: 1995-01-01T00:00:00.000Z,
+    married: true,
+    kids: 3
+  },
+  {
+    name: 'Kate Brown',
+    dateOfBirth: 2010-03-01T00:00:00.000Z,
+    married: false,
+    kids: 0
+  }
+]
 ```
-Content-Security-Policy: worker-src 'self' blob:
+
+Both approaches will be explained futher.
+
+## Read as 2D Array
+
+Let's say you prefer reading an `.xlsx` file as a 2D array.
+
+```js
+await readSheet(file) ===
+[
+  ['Name', 'Date of Birth', 'Married', 'Kids'],
+  ['John Smith', 1995-01-01T00:00:00.000Z, true, 3],
+  ['Kate Brown', 2010-03-01T00:00:00.000Z, false, 0]
+]
 ```
 
-And if you don't feel like doing that, you can just [disable workers](#workers).
+<!-- \* We `import` the function from `read-excel-file/node` because we plan to run it in Node.js. See [all supported environments](#import). -->
+
+The result is an array of rows. Each row is an array of cells.
+
+Each cell is a value — `string`, `number`, `boolean` or `Date`.
+
+<!-- It's same as the default exported function shown above with the only difference that it returns just `data` instead of `[{ name: 'Sheet1', data }]`, so it's just a bit simpler to use. It has an optional second argument — `sheet` — which could be a sheet number (starting from `1`) or a sheet name. By default, it reads the first sheet. -->
+
+If an `.xlsx` file has multiple sheets, then you could pass a second argument — `sheet` — which could be a sheet number (starting from `1`) or a sheet name. By default, it always reads the first sheet.
+
+If an `.xlsx` file has multiple sheets and you need to read all of them, use `readExcelFile()` function instead of `readSheet()`.
+
+```js
+await readExcelFile(file) ===
+[{
+  sheet: 'Sheet1',
+  data: [
+    ['Name', ...],
+    ['John Smith', ...],
+    ['Kate Brown', ...]
+  ]
+}, {
+  sheet: 'Sheet2',
+  data: ...
+}]
+```
+
+<!--
+The result is a non-empty array of "sheets". Each "sheet" is an object with properties:
+* `sheet` — Sheet name.
+  * Example: `"Sheet1"`
+* `data` — Sheet data. An array of rows. Each row is an array of values — `string`, `number`, `boolean` or `Date`.
+  * Example: `[ ['Name','Age'], ['John Smith',30], ['Kate Brown',15] ]`
+-->
+
+## Read as Objects
+
+Reading an `.xlsx` file as a 2D array is perfectly fine for a machine or an AI agent but not really  convenient for a human. Humans are more comfortable accessing the data in the form of JSON objects with named properties rather than just "raw" 2D arrays.
+
+So let's say that a sheet that you'd like to read has a simple "table" structure:
+* The first row is a "header" row (column titles)
+* The other rows are "data" rows (values for those columns)
+
+Like this:
+
+| Name       | Date of Birth | Married | Kids |
+| ---------- | ------------- | ------- | ---- |
+| John Smith | 1/1/1995      | TRUE    | 3    |
+| Kate Brown | 3/1/2010      | FALSE   | 0    |
+
+Then you just define a "schema" for the desired JSON object, i.e. you outline the shape of the desired object, telling it to pull each property from a specific column. Like this:
+
+```js
+const schema = {
+  name: 'Name',
+  dateOfBirth: 'Date of Birth',
+  married: 'Married',
+  kids: 'Kids'
+}
+```
+
+And then pass that `schema` to the <!-- [aforementioned](#read-as-2d-array) --> `readSheet()` function, making it return the data as JSON objects:
+
+```js
+const { objects } = await readSheet(file, { schema })
+```
+
+```js
+objects === [
+  {
+    name: 'John Smith',
+    dateOfBirth: 1995-01-01T00:00:00.000Z,
+    married: true,
+    kids: 3
+  },
+  {
+    name: 'Kate Brown',
+    dateOfBirth: 2010-03-01T00:00:00.000Z,
+    married: false,
+    kids: 0
+  }
+]
+```
+
+There're also a few more "advanced" features to `schema` such as: support for nested objects, required property validation, value type validation, etc. [Read more](#schema) if you're interested.
 
 ## Strings
 
@@ -547,6 +524,33 @@ When reading cells that use formulas to calculate their value, it doesn't really
 Although I could hypothetically imagine a situation when a file is created not by a spreadsheet editor application, but rather by some hand-made script that doesn't respect this convention and doesn't bother pre-computing formulas, which is totally allowed by the specification, in which case it will simply read such cells as empty ones.
 
 Finally, if a formula can't be evaluated due to an error, such as invalid syntax, or division by zero, or trying to add text to a number, or referenced row or column not found, etc, then such error will be ignored and the cell will be read as empty.
+
+## Workers
+
+This package uses [workers](https://developer.mozilla.org/docs/Web/API/Web_Workers_API/Using_web_workers) for multi-threading when unzipping an `.xlsx` file (except Node.js). <!--or parsing the `.xml` files inside it. --> This keeps the main thread from freezing when reading huge spreadsheets, improving app responsiveness.
+
+But if you have an issue with workers, you can just turn them off by passing a `worker: false` option, and it will switch to single-threaded mode.
+
+```js
+await readExcelFile(file, { worker: false })
+await readSheet(file, { worker: false })
+```
+
+## Content Security Policy
+
+If you happen to get this error:
+
+> Content-Security-Policy: The page's settings blocked a worker script (worker-src) at blob:… because it violates the following directive: "…"
+
+Then it means that your website has been configured with an overly-strict [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP), preventing the page from accessing non-pre-approved URLs.
+
+To fix that, you'll have to [explicitly](https://centralcsp.com/en/blog/csp-blob-scheme) allow `"blob":` URLs in your `Content-Security-Policy` header:
+
+```
+Content-Security-Policy: worker-src 'self' blob:
+```
+
+And if you don't feel like doing that, you can just [disable workers](#workers).
 
 ## Errors
 
