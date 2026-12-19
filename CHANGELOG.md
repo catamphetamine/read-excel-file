@@ -1,3 +1,10 @@
+9.3.30 / 19.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/147) by [bardrop](https://github.com/bardrop). It fixes reading text content of XML elements that contain `<![CDATA]>` or `<!-- -->`.
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/146) by [Oba Yang](https://github.com/zzoraemon043). It fixes parsing string cells as numbers.
+
 9.3.29 / 16.12.2026
 ==================
 

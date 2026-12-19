@@ -14,7 +14,7 @@ import Parser from './saxen/parser.js'
  * @param {any} state — The initial `state`. This `state` will supposedly be modified by the callback functions as the XML is being parsed.
  * @param {function} [onOpenTag]
  * @param {function} [onCloseTag]
- * @param {function} [onText]
+ * @param {function} [onText] — Will be called for each part of text content of a given element. Text content inside an element could be split into multiple parts if there're any `<![CDATA]>` sections or `<!-- --->` comments.
  * @returns {object} An object with properties: `promise`, `write(string)`, `end()`. The `promise` resolves with nothing.
  */
 export default function parseXmlStream(
@@ -84,7 +84,7 @@ export default function parseXmlStream(
       }
     }
 
-    // got a `<![CDATA[...]]>` section. `text` is the string of text inside it.
+    // encountered a `<![CDATA[...]]>` section. `text` is the string of text inside it.
     const oncdata = (text) => {
       if (onText) {
         // Character references (`&#233;`, `&amp;`, etc) have no special meaning in a CDATA section,

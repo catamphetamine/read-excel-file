@@ -104,10 +104,12 @@ export default function parseSharedStrings(content, parseXml) {
     if (state.rPh) {
       // Ignore anything inside `<rPh/>` tags
     } else if (state.t) {
-      // There could be multiple `<t/>` elements when there're `<r/>` elements,
-      // the text content from all of which should be concatenated.
-      // Also, the text content of a single `<t/>` element could come in several pieces
-      // when there're CDATA sections or comments in it.
+      // Text content could be split into several pieces if there's a `<![CDATA]>` section or a `<!-- -->` comment,
+      // so it will have to be concatenated via `+=` rather than just assigned via `=`.
+      //
+      // Sidenote: If a `<t>` element contains any `<r><t/><t/>...</r>` elements,
+      // then it should append the text of all those `<r><t/><t/>...</r>` elements.
+      //
       state.string += text
     }
   }

@@ -32,8 +32,8 @@ export default [
 		description: 'should decode `_xHHHH_` escape sequences in shared strings, inline strings and sheet names'
 	},
 	{
-		name: 'cdata',
-		description: 'should read cells whose text contains CDATA sections or comments'
+		name: 'xml-cdata-and-comments',
+		description: 'should read cells whose text contains <![CDATA]> sections or <!-- --> comments'
 	},
 	{
 		name: 'number-formats',

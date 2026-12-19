@@ -8,7 +8,7 @@ import InvalidSpreadsheetError from '../xlsx/InvalidSpreadsheetError.js'
  * @param {any} state — The initial `state`. This `state` will supposedly be modified by the callback functions as the XML is being parsed.
  * @param {function} [onOpenTag]
  * @param {function} [onCloseTag]
- * @param {function} [onText]
+ * @param {function} [onText] — Will be called for each part of text content of a given element. Text content inside an element could be split into multiple parts if there're any `<![CDATA]>` sections or `<!-- --->` comments.
  * @param {function} [onProgress] — If defined, will be called every time it finishes parsing yet another chunk of the input XML.
  * @returns {Promise<void>} Returns a `Promise` that resolves to nothing. Inspect the passed `state` argument for changes.
  */

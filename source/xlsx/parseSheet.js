@@ -550,6 +550,12 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
   function onOpenTagInCell(tagName, attributes, state) {
     if (tagName === 'v') {
       state.v = true
+      // If the `<v/>` element had no text content, set `vText` to an empty string `""` rather than `undefined`.
+      // This way, it will be able to differentiate between two cases: when a `<v/>` element is present but empty,
+      // and when a `<v/>` element is absent, because it makes a subtle difference when reading formula cells.
+      // * When `<f/>` formula is present but its result is not pre-computed, the `<v/>` element is absent.
+      // * When `<f/>` formula is present and its result is an empty string, the `<v/>` element is present but empty.
+      state.vText = ''
     } else if (tagName === 'is') {
       // The possible children of <is> are:
       // * <t> (Text): The standard child to hold plain, simple text.
@@ -579,13 +585,6 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
       // There can only be one `<v/>` element inside a given `<c/>` element.
       // Hence, if a `<v/>` element is closed, the `vText` is finalized.
       //
-      // If the `<v/>` element had no text content, set `vText` to an empty string `""` rather than `undefined`.
-      // This way, it will be able to differentiate between two cases: when a `<v/>` element is present but empty,
-      // and when a `<v/>` element is absent, because it makes a subtle difference when reading formula cells.
-      // * When `<f/>` formula is present but its result is not pre-computed, the `<v/>` element is absent.
-      // * When `<f/>` formula is present and its result is an empty string, the `<v/>` element is present but empty.
-      state.vText ||= ''
-      //
       // If this cell contains a formula, `vText` should be checked for any potential
       // `_xHHHH_`-encoded characters.
       if (state.attributes.t === 'str') {
@@ -608,17 +607,19 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
 
   function onTextInCell(text, state) {
     if (state.v) {
-      // The text content of a `<v/>` element could come in several pieces
-      // when there're CDATA sections or comments in it.
-      state.vText = (state.vText || '') + text
+      // Text content could be split into several pieces if there's a `<![CDATA]>` section or a `<!-- -->` comment,
+      // so it will have to be concatenated via `+=` rather than just assigned via `=`.
+      state.vText += text
     } else if (state.is) {
       if (state.rPh) {
         // Ignore anything inside `<rPh/>` tags
       } else if (state.t) {
-        // There could be multiple `<t/>` elements when there're `<r/>` elements,
-        // the text content from all of which should be concatenated.
-        // Also, the text content of a single `<t/>` element could come in several pieces
-        // when there're CDATA sections or comments in it.
+        // Text content could be split into several pieces if there's a `<![CDATA]>` section or a `<!-- -->` comment,
+        // so it will have to be concatenated via `+=` rather than just assigned via `=`.
+        //
+        // Sidenote: If a `<t>` element contains any `<r><t/><t/>...</r>` elements,
+        // then it should append the text of all those `<r><t/><t/>...</r>` elements.
+        //
         state.inlineString += text
       }
     }
