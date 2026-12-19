@@ -84,6 +84,15 @@ export default function parseXmlStream(
       }
     }
 
+    // got a `<![CDATA[...]]>` section. `text` is the string of text inside it.
+    const oncdata = (text) => {
+      if (onText) {
+        // Character references (`&#233;`, `&amp;`, etc) have no special meaning in a CDATA section,
+        // so the text should be passed as is, without calling `decodeEntities()`.
+        onText(text, state)
+      }
+    }
+
     // opened a tag. `node` has "name" and "attributes"
     const onopentag = (elementName, getAttributes, decodeEntities, selfClosing, getContext) => {
       if (onOpenTag) {
@@ -115,6 +124,7 @@ export default function parseXmlStream(
 
     parser.on('error', onerror)
     parser.on('text', ontext)
+    parser.on('cdata', oncdata)
     parser.on('openTag', onopentag)
     parser.on('closeTag', onclosetag)
   })
