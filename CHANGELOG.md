@@ -1,3 +1,8 @@
+9.3.31 / 21.12.2026
+==================
+
+* Added `detailed: true` option for "detailed" output. Was [requested](https://github.com/catamphetamine/read-excel-file/issues/148).
+
 9.3.30 / 19.12.2026
 ==================
 

@@ -24,10 +24,10 @@ export default function parseSheet(createWorkerFunction, parseXml, contents, she
 		...options,
 		sheets: [sheet === undefined ? 1 : sheet],
 	}).then((sheets) => {
-		const sheetData = sheets[0].data
-		if (schema) {
-			return parseSheetData(sheetData, schema, options)
-		}
-		return sheetData
+		return options.detailed
+			? sheets[0].cells
+			: schema
+				? parseSheetData(sheets[0].data, schema, options)
+				: sheets[0].data
 	})
 }

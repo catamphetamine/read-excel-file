@@ -80,10 +80,19 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
       ).then((sheetsData) => {
         checkpoint('end')
         // Return sheets data.
-        return sheetRelationIdsToRead.map((sheetRelationId) => ({
-          sheet: getSheetNameByRelationId(sheetRelationId, spreadsheetInfo.sheets),
-          data: sheetsData[sheetRelationId]
-        }))
+        return sheetRelationIdsToRead.map((sheetRelationId) => {
+          const sheet = getSheetNameByRelationId(sheetRelationId, spreadsheetInfo.sheets)
+          return options.detailed
+            ? {
+              sheet,
+              cells: sheetsData[sheetRelationId].rows,
+              mergedCells: sheetsData[sheetRelationId].mergedCells
+            }
+            : {
+              sheet,
+              data: sheetsData[sheetRelationId].rows
+            }
+        })
       })
     })
   })

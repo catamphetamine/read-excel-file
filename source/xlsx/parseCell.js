@@ -43,7 +43,9 @@ export default function parseCell(
   // The default cell type is "n" (numeric), according to XLSX specification.
   //
   switch (t || 'n') {
-    // `t="str"` means that the cell value is calculated using a formula.
+    // `t="str"` means that the cell value is calculated using a formula and the result value is a string.
+    // If the result was something else, like a boolean or a number, then the `t` attribute value would be different.
+    //
     // The formula is defined as the text of a child `<f/>` element.
     //
     // It could optionally include a `<v/>` element whose text is the cached result
@@ -63,7 +65,7 @@ export default function parseCell(
     //
     case 'str':
       // The `<v/>` element could be absent because it's not required to be pre-computed by the spec.
-      // In such case, `v` argument value would be `undefined`.
+      // In such case, `v` would be `undefined`.
       // Because this package can't include the whole formula calculation engine,
       // it has to interpret this situation as an error.
       if (v === undefined) {

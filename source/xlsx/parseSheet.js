@@ -11,9 +11,15 @@ const EMPTY_CELL_VALUE = null
  * @param {string} content
  * @param {function} parseXml — SAX XML parser.
  * @param {object} options
- * @returns {Promise<SheetData>}
+ * @returns {Promise<{ rows: SheetData, mergedCells: CellRange[] }>}
  */
 export default function parseSheet(content, parseXml, { sharedStrings, styles, epoch1904, dateFormatDetectionCache, options }) {
+  // One could request a "detailed" version of the sheet in order to get
+  // not only the cell values but the additional info such as the format, etc.
+  // https://github.com/catamphetamine/read-excel-file/issues/148
+  // https://gitlab.com/catamphetamine/read-excel-file/-/work_items/108
+  const returnJustCellValues = !options.detailed
+
   const parseCellParameters = [
     sharedStrings,
     styles,
@@ -56,16 +62,20 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
     // Add `null` values where there're "gaps" at the right side of rows.
     for (const row of rows) {
       while (row.length < dataColumnCount) {
-        row.push(EMPTY_CELL_VALUE)
+        row.push(returnJustCellValues ? EMPTY_CELL_VALUE : { value: EMPTY_CELL_VALUE })
       }
     }
-    return rows
+    return {
+      rows,
+      mergedCells: state.mergedCells
+    }
   })
 
   function createInitialState() {
     return {
       dimension: undefined,
-      sheetData: undefined
+      sheetData: undefined,
+      mergedCells: []
     }
   }
 
@@ -150,6 +160,8 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
       state.dimension = parseSheetDimensionRef(attributes.ref)
     } else if (tagName === 'sheetData') {
       state.sheetData = createInitialStateInSheetData()
+    } else if (tagName === 'mergeCell') {
+      state.mergedCells.push(attributes.ref.split(':').map(parseCellAddress))
     } else if (state.sheetData) {
       onOpenTagInSheetData(tagName, attributes, state.sheetData)
     }
@@ -157,6 +169,10 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
 
   function onCloseTag(tagName, state) {
     if (state.sheetData) {
+      // Strictly speaking, it's not necessarily a tag inside `<sheetData/>` being closed.
+      // But because all tag names are unique within a given `.xml` file, it's safe to
+      // call it here, and the majority of closed tags will statistically be inside
+      // `<sheetData/>` element anyway.
       onCloseTagInSheetData(tagName, state.sheetData)
     }
   }
@@ -327,10 +343,10 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
       else if (cell.value !== EMPTY_CELL_VALUE) {
         // Insert empty cells where there're gaps between the columns.
         while (cell.column > state.row.length + 1) {
-          state.row.push(EMPTY_CELL_VALUE)
+          state.row.push(returnJustCellValues ? EMPTY_CELL_VALUE : { value: EMPTY_CELL_VALUE })
         }
         // Add the parsed cell value to the list of cell values in the current row.
-        state.row.push(cell.value)
+        state.row.push(returnJustCellValues ? cell.value : cell.props)
         // Update the total non-empty column count.
         if (cell.column > state.dataColumnCount) {
           state.dataColumnCount = cell.column
@@ -355,14 +371,15 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
 
   /**
    * Parses the XML values of a `<c/>` element into an object representing a cell value.
-   * @param {object} — `{ attributes: Record<string,string>, inlineString?: string, vText?: string }`. If `<v/>` element is present but is empty, `vText` will be an empty string. If `<v/>` element is absent, `vText` will be `undefined`.
+   * @param {object} — `{ attributes: Record<string,string>, inlineString?: string, vText?: string, fText?: string }`. If `<v/>` element is present but is empty, `vText` will be an empty string. If `<v/>` element is absent, `vText` will be `undefined`. Same principles are valid for the `fText` property and the `<f/>` element.
    * @param {object} — `state`
    * @returns {object} Either `{ row: number, column: number, error: string }` or `{ row: number, column: number, value: string|number|boolean|null }`
    */
   function parseCellFromXmlData({
     attributes,
     inlineString,
-    vText
+    vText,
+    fText
   }, state) {
     // Get the cell's address.
     const [row, column] = getCellAddress(attributes, state)
@@ -393,11 +410,26 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
         // formatId: attributes.s
       }
     }
-    return {
+    const cell = {
       row,
       column,
       value: parseCellValue(errorOrTypeAndValue[1], errorOrTypeAndValue[0])
     }
+    // If a developer requested to return "detailed" info about the cells,
+    // then it should include other cell properties such as: `formatId`, `format`, `formula`.
+    if (!returnJustCellValues) {
+      // Return the collected cell properties along with the cell value.
+      cell.props = getDetailedCellProperties(
+        attributes.t,
+        attributes.s,
+        fText,
+        parseCellParameters
+      )
+      // Include the `value` in cell properties.
+      cell.props.value = cell.value
+    }
+    // Return the parsed cell.
+    return cell
   }
 
   // Here, it could also parse "merged cells" and then return them in some special way.
@@ -415,6 +447,38 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
   // }
 
   // Cell
+
+  function getDetailedCellProperties(t, s, fText, parseCellParameters) {
+    const cellProperties = {}
+    // Include `formatId` or `format` property.
+    if (s) {
+      const styleId = Number(s)
+      // The style ID value could be:
+      // * not a number
+      // * a number but a fractional one
+      // * an integer that is out of bounds of the styles array
+      if (!isNaN(styleId)) {
+        const [sharedStrings, styles] = parseCellParameters
+        if (styles[styleId]) {
+          const { numberFormat } = styles[styleId]
+          // If this is a built-in number format then output its ID.
+          if (numberFormat.id < 164) {
+            cellProperties.formatId = numberFormat.id
+          }
+          // Otherwise, if it's a custom number format, then output its code.
+          else {
+            cellProperties.format = numberFormat.template
+          }
+        }
+      }
+    }
+    // Include `formula` property.
+    if (fText) {
+      cellProperties.formula = fText
+    }
+    // Return the collected cell properties along with the cell value.
+    return cellProperties
+  }
 
 /**
  * Parses a cell from the info extracted from the cell XML.
@@ -537,11 +601,13 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
   function createInitialStateInCell() {
     return {
       v: false,
+      f: false,
       is: false,
       t: false,
       r: false,
       rPh: false,
       vText: undefined,
+      fText: undefined,
       inlineString: undefined,
       attributes: undefined
     }
@@ -550,12 +616,26 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
   function onOpenTagInCell(tagName, attributes, state) {
     if (tagName === 'v') {
       state.v = true
-      // If the `<v/>` element had no text content, set `vText` to an empty string `""` rather than `undefined`.
-      // This way, it will be able to differentiate between two cases: when a `<v/>` element is present but empty,
+      // Set `vText` to an empty string `""` because text content will be appended to it.
+      // Text content could be split into several pieces if there's a `<CDATA>` element or a `<!-- -->` comment,
+      // so it will have to be concatenated via `+=` rather than just assigned via `=`.
+      //
+      // Also, this way, it will be able to differentiate between two cases: when a `<v/>` element is present but empty,
       // and when a `<v/>` element is absent, because it makes a subtle difference when reading formula cells.
       // * When `<f/>` formula is present but its result is not pre-computed, the `<v/>` element is absent.
       // * When `<f/>` formula is present and its result is an empty string, the `<v/>` element is present but empty.
+      //
       state.vText = ''
+    } else if (tagName === 'f') {
+      state.f = true
+      // Set `fText` to an empty string `""` because text content will be appended to it.
+      // Text content could be split into several pieces if there's a `<CDATA>` element or a `<!-- -->` comment,
+      // so it will have to be concatenated via `+=` rather than just assigned via `=`.
+      //
+      // Also, this way, it will be able to differentiate between two cases: when an `<f/>` element is present but empty,
+      // and when an `<f/>` element is absent, if someone ever requires this kind of distinction.
+      //
+      state.fText = ''
     } else if (tagName === 'is') {
       // The possible children of <is> are:
       // * <t> (Text): The standard child to hold plain, simple text.
@@ -586,11 +666,18 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
       // Hence, if a `<v/>` element is closed, the `vText` is finalized.
       //
       // If this cell contains a formula, `vText` should be checked for any potential
-      // `_xHHHH_`-encoded characters.
+      // `_xHHHH_`-encoded characters. In non-formula case, there's no real need to
+      // search for `_xHHHH_`-encoded characters because there aren't supposed to be any
+      // because in that case `vText` is just a stringified number.
       if (state.attributes.t === 'str') {
-        // Decode any potential `_xHHHH_`-encoded characters in the formula.
+        // Decode any potential `_xHHHH_`-encoded characters in the formula's pre-computed value.
         state.vText = unescapeXlsxString(state.vText)
       }
+    } else
+    if (tagName === 'f') {
+      state.f = false
+      // Decode any potential `_xHHHH_`-encoded characters in the formula.
+      state.fText = unescapeXlsxString(state.fText)
     } else if (tagName === 'is') {
       state.is = false
       // Decode any potential `_xHHHH_`-encoded characters in an inline string.
@@ -607,9 +694,13 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
 
   function onTextInCell(text, state) {
     if (state.v) {
-      // Text content could be split into several pieces if there's a `<![CDATA]>` section or a `<!-- -->` comment,
+      // Text content could be split into several pieces if there's a `<CDATA>` element or a `<!-- -->` comment,
       // so it will have to be concatenated via `+=` rather than just assigned via `=`.
       state.vText += text
+    } else if (state.f) {
+      // Text content could be split into several pieces if there's a `<CDATA>` element or a `<!-- -->` comment,
+      // so it will have to be concatenated via `+=` rather than just assigned via `=`.
+      state.fText += text
     } else if (state.is) {
       if (state.rPh) {
         // Ignore anything inside `<rPh/>` tags
