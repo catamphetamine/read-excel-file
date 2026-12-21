@@ -371,17 +371,20 @@ If an `.xlsx` file has multiple sheets and you need to read all of them, use `re
 
 ```js
 await readExcelFile(file) ===
-[{
-  sheet: 'Sheet1',
-  data: [
-    ['Name', ...],
-    ['John Smith', ...],
-    ['Kate Brown', ...]
-  ]
-}, {
-  sheet: 'Sheet2',
-  data: ...
-}]
+[
+  {
+    sheet: 'Sheet1',
+    data: [
+      ['Name', ...],
+      ['John Smith', ...],
+      ['Kate Brown', ...]
+    ]
+  },
+  {
+    sheet: 'Sheet2',
+    data: ...
+  }
+]
 ```
 
 <!--
@@ -447,9 +450,19 @@ There're also a few more "advanced" features to `schema` such as: support for ne
 
 By default, text cell values will be trimmed. To prevent that, pass `trim: false` option.
 
+<details>
+<summary>Example</summary>
+
+######
+
 ```js
-readExcelFile(file, { trim: false })
+await readExcelFile(file, { trim: false })
 ```
+
+```js
+await readSheet(file, { trim: false })
+```
+</details>
 
 ## Dates
 
@@ -525,16 +538,59 @@ Although I could hypothetically imagine a situation when a file is created not b
 
 Finally, if a formula can't be evaluated due to an error, such as invalid syntax, or division by zero, or trying to add text to a number, or referenced row or column not found, etc, then such error will be ignored and the cell will be read as empty.
 
+## Merged Cells
+
+Merged cells are still read as individual cells, with the top-left cell of the merged range holding the value, and the rest of the range being empty.
+
+<!-- While technically correct, a more intuitive way of reading such cells would be to duplicate the value across the entire merged range, and it can be enabled by passing `fillMergedCells: true` option. -->
+<!-- This is going to be a default setting in the next major version. -->
+
+## Detailed Output
+
+For those who need to know the precise date/number format used for each given cell, there's a `detailed: true` option. It enables "detailed" output, in which each cell is not just a value but an object with additional properties.
+
+<details>
+<summary>See the additional properties</summary>
+
+######
+
+In "detailed" mode, each cell is an object with properties:
+
+* `value` — Cell value.
+* `formula` string (optional) — The formula that is used to calculate this cell's value. Example: `=AVERAGE(A1:A10)`.
+* `formatId` number (optional) — The ID of a pre-defined format that this cell uses. Pre-defined formats are fixed in the Open XML File Format specification and are assigned numeric IDs from `0` to `163`.
+* `format` string (optional) — The code of a custom (non-pre-defined) format that this cell uses. Example: `0.0%` for percents, `$#,##0.00` for currency, `yyyy-mm-dd` for date.
+
+A sheet object has a slightly different shape:
+
+* `sheet` string — Sheet name.
+* `cells` object[][] — A 2D array of cells.
+* `mergedCells` number[][] — A list of "merged cell" ranges. Each range has shape: `[[startRow, startColumn], [endRow, endColumn]]`. <!-- Each range is an object: `{ from: { row, column }, to: { row, column } }`.-->
+
+Other differences:
+
+* In "detailed" mode, merged cells are still read as individual cells, with the top-left cell of the merged range holding the value, and the rest of the range being empty.
+</details>
+
 ## Workers
 
 This package uses [workers](https://developer.mozilla.org/docs/Web/API/Web_Workers_API/Using_web_workers) for multi-threading when unzipping an `.xlsx` file (except Node.js). <!--or parsing the `.xml` files inside it. --> This keeps the main thread from freezing when reading huge spreadsheets, improving app responsiveness.
 
 But if you have an issue with workers, you can just turn them off by passing a `worker: false` option, and it will switch to single-threaded mode.
 
+<details>
+<summary>Example</summary>
+
+######
+
 ```js
 await readExcelFile(file, { worker: false })
+```
+
+```js
 await readSheet(file, { worker: false })
 ```
+</details>
 
 ## Content Security Policy
 
@@ -544,6 +600,11 @@ If you happen to get this error:
 
 Then it means that your website has been configured with an overly-strict [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP), preventing the page from accessing non-pre-approved URLs.
 
+<details>
+<summary>How to fix</summary>
+
+######
+
 To fix that, you'll have to [explicitly](https://centralcsp.com/en/blog/csp-blob-scheme) allow `"blob":` URLs in your `Content-Security-Policy` header:
 
 ```
@@ -551,34 +612,29 @@ Content-Security-Policy: worker-src 'self' blob:
 ```
 
 And if you don't feel like doing that, you can just [disable workers](#workers).
+</details>
 
 ## Errors
 
-### `InvalidInputError`
+* `InvalidInputError` — Sometimes people confuse `.xlsx` files with legacy binary `.xls` ones. The difference might be tricky to spot, so this error will be thrown in such (and some other) cases.
 
-Sometimes people confuse `.xlsx` files with legacy binary `.xls` ones. The difference might be tricky to spot, so this package explicitly throws an `InvalidInputError` in such (and some other) cases.
+  * `name` — `"InvalidInputError"`
+  * `code` — One of:
+    * `"INPUT_TYPE_NOT_SUPPORTED"` — The input argument is not of a supported type.
+    * `"XLS_FILE_NOT_SUPPORTED"` — The input is a legacy binary `.xls` file (OLE2 Compound File Binary format), which is not supported. Such files should be re-saved in `.xlsx` format in order to be readable by this package.
+    * `"FILE_NOT_SUPPORTED"` — The input is neither `.xlsx` nor `.xls` file.
+    * `"INVALID_ZIP"` — The input seems to be an `.xlsx` file, and an `.xlsx` file must be a valid ZIP archive, which it isn't.
+    * `"NO_DATA"` — The input is empty.
 
-* `name` — `"InvalidInputError"`
-* `code` — One of:
-  * `"INPUT_TYPE_NOT_SUPPORTED"` — The input argument is not of a supported type.
-  * `"XLS_FILE_NOT_SUPPORTED"` — The input is a legacy binary `.xls` file (OLE2 Compound File Binary format), which is not supported. Such files should be re-saved in `.xlsx` format in order to be readable by this package.
-  * `"FILE_NOT_SUPPORTED"` — The input is neither `.xlsx` nor `.xls` file.
-  * `"INVALID_ZIP"` — The input seems to be an `.xlsx` file, and an `.xlsx` file must be a valid ZIP archive, which it isn't.
-  * `"NO_DATA"` — The input is empty.
+* `InvalidSpreadsheetError` — Will be thrown if there's something wrong with the `.xlsx` file contents while attempting to parse it.
 
-### `InvalidSpreadsheetError`
+  * `name` — `"InvalidSpreadsheetError"`
 
-Will be thrown if there's something wrong with the `.xlsx` file contents while attempting to parse it.
+* `SheetNotFoundError` — Will be thrown if a requested sheet doesn't exist.
 
-* `name` — `"InvalidSpreadsheetError"`
-
-### `SheetNotFoundError`
-
-Will be thrown if a requested sheet doesn't exist.
-
-* `name` — `"SheetNotFoundError"`
-* `sheet` — Sheet name or sheet number
-* `sheets` — Available sheet names
+  * `name` — `"SheetNotFoundError"`
+  * `sheet` — Sheet name or sheet number
+  * `sheets` — Available sheet names
 
 ## Schema
 

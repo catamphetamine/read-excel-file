@@ -4,3 +4,7 @@ export interface Options<ParsedNumber = number> {
 	dateFormat?: string;
 	worker?: boolean;
 }
+
+export interface OptionsForDetailedSheet<ParsedNumber = number> extends Options<ParsedNumber> {
+	detailed: true;
+}

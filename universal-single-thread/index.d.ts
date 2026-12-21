@@ -12,7 +12,13 @@ import type {
 } from '../types/Sheet.d.js'
 
 import type {
-	Options
+	DetailedSheet,
+	Cell
+} from '../types/DetailedSheet.d.js'
+
+import type {
+	Options,
+	OptionsForDetailedSheet
 } from '../types/Options.d.js'
 
 import type {
@@ -41,6 +47,11 @@ export type {
 export type {
 	Sheet
 } from '../types/Sheet.d.js'
+
+export type {
+	DetailedSheet,
+	Cell
+} from '../types/DetailedSheet.d.js'
 
 export type {
 	ParseSheetDataCustomType,
@@ -91,6 +102,11 @@ export default function readXlsxFile<ParsedNumber = number>(
 	options?: Options<ParsedNumber>
 ): Promise<Sheet<ParsedNumber>[]>;
 
+export default function readXlsxFile<ParsedNumber = number>(
+	input: Input,
+	options: OptionsForDetailedSheet<ParsedNumber>
+): Promise<DetailedSheet<ParsedNumber>[]>;
+
 export function readSheet<ParsedNumber = number>(
 	input: Input,
 	sheet?: number | string,
@@ -101,6 +117,17 @@ export function readSheet<ParsedNumber = number>(
 	input: Input,
 	options?: Options<ParsedNumber>
 ): Promise<SheetData<ParsedNumber>>;
+
+export function readSheet<ParsedNumber = number>(
+	input: Input,
+	sheet: number | string,
+	options: OptionsForDetailedSheet<ParsedNumber>
+): Promise<Cell<ParsedNumber>[][]>;
+
+export function readSheet<ParsedNumber = number>(
+	input: Input,
+	options: OptionsForDetailedSheet<ParsedNumber>
+): Promise<Cell<ParsedNumber>[][]>;
 
 export function readSheet<
 	Object extends object,

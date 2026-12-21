@@ -36,6 +36,10 @@ export default [
 		description: 'should read cells whose text contains <![CDATA]> sections or <!-- --> comments'
 	},
 	{
+		name: 'detailed-output',
+		description: 'should output additional details when passing `detailed: true` option'
+	},
+	{
 		name: 'number-formats',
 		description: 'should correctly interpret cells that use various number formats as numbers'
 	},
