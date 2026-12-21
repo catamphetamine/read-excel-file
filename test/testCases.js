@@ -40,6 +40,10 @@ export default [
 		description: 'should output additional details when passing `detailed: true` option'
 	},
 	{
+		name: 'detailed-output-number-formats',
+		description: 'should output the number format of cells whose style has no `numFmtId` or uses a custom number format with an ID below 164 when passing `detailed: true` option'
+	},
+	{
 		name: 'number-formats',
 		description: 'should correctly interpret cells that use various number formats as numbers'
 	},
