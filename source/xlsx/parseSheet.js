@@ -461,8 +461,15 @@ export default function parseSheet(content, parseXml, { sharedStrings, styles, e
         const [sharedStrings, styles] = parseCellParameters
         if (styles[styleId]) {
           const { numberFormat } = styles[styleId]
+          // A style might not have a `numFmtId` attribute because it's optional.
+          // In that case, it defaults to `0` which is the "General" number format.
+          if (!numberFormat) {
+            cellProperties.formatId = 0
+          }
           // If this is a built-in number format then output its ID.
-          if (numberFormat.id < 164) {
+          // Some files define custom number formats under IDs below 164
+          // (see the comment in `parseStyles.js`). Such formats have a `template`.
+          else if (numberFormat.id < 164 && !numberFormat.template) {
             cellProperties.formatId = numberFormat.id
           }
           // Otherwise, if it's a custom number format, then output its code.
