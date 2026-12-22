@@ -3,7 +3,7 @@ import { Blob } from 'node:buffer'
 import { types } from 'node:util'
 import Stream, { Readable } from 'node:stream'
 
-import InvalidInputError from '../xlsx/file/InvalidInputError.js'
+import InvalidInputError from '../xlsx/input/InvalidInputError.js'
 
 /**
  * Converts Node.js input argument to a stream.

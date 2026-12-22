@@ -1,5 +1,5 @@
-export default async function({ getInputArgument, readSheet, expect }) {
-	const arrayBuffer = getInputArgument()
+export default async function({ getXlsxFileAsArrayBuffer, readSheet, expect }) {
+	const arrayBuffer = getXlsxFileAsArrayBuffer()
 
 	const data = await readSheet(new Uint16Array(arrayBuffer))
 

@@ -10,7 +10,7 @@ export default async function({ readSheetFromFile, expect }) {
 
 	// should read a single sheet when options are passed.
 	// without an explicit sheet number or name.
-	await readSheetFromFile({ trim: false })
+	await readSheetFromFile()
 
 	// should throw an error when sheet is not found.
 	// read sheet by id.

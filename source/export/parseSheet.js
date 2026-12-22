@@ -1,5 +1,5 @@
 import parseSpreadsheetContents from '../xlsx/parseSpreadsheetContents.js'
-import parseSheetData from '../parseSheetData/parseSheetData.js'
+import parseObjectsFromDataRows from '../parseObjectsFromDataRows/parseObjectsFromDataRows.js'
 
 /**
  * Reads data from a single sheet of an `.xlsx` file as an array of rows (which are arrays of cells) or as an array of objects (if `options.schema` was passed).
@@ -27,7 +27,7 @@ export default function parseSheet(createWorkerFunction, parseXml, contents, she
 		return options.detailed
 			? sheets[0].cells
 			: schema
-				? parseSheetData(sheets[0].data, schema, options)
+				? parseObjectsFromDataRows(sheets[0].data, schema, options)
 				: sheets[0].data
 	})
 }

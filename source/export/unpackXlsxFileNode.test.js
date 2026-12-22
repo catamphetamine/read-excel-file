@@ -6,7 +6,7 @@ import { expect } from 'chai'
 
 import { Readable } from 'node:stream'
 
-import InvalidInputError from '../xlsx/file/InvalidInputError.js'
+import InvalidInputError from '../xlsx/input/InvalidInputError.js'
 
 import unpackXlsxFileNode from './unpackXlsxFileNode.js'
 

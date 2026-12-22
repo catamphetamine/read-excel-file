@@ -1,6 +1,11 @@
 export default async function({ readSheetFromFile, expect }) {
 	const data = await readSheetFromFile({
-		parseNumber: (string) => Number(string) + 1000
+		parseNumber: (string) => {
+			if (typeof string !== 'string') {
+				throw new Error('Expected a string in `parseNumber()` function. Got a ' + typeof string)
+			}
+			return Number(string) + 1000
+		}
 	})
 
 	expect(data).to.deep.equal([
@@ -21,4 +26,16 @@ export default async function({ readSheetFromFile, expect }) {
 			'(123) 456-7890'
 		]
 	])
+
+	// When `parseNumber()` throws an error, it should be re-thrown as is.
+	try {
+		await readSheetFromFile({
+			parseNumber: () => {
+				throw new Error('Test `parseNumber()` error')
+			}
+		})
+		throw new Error('Should have thrown an error')
+	} catch (error) {
+		expect(error.message).to.equal('Test `parseNumber()` error')
+	}
 }

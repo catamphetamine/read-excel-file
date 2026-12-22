@@ -4,7 +4,7 @@
 import { describe, it } from 'mocha'
 import { expect } from 'chai'
 
-import InvalidInputError from '../xlsx/file/InvalidInputError.js'
+import InvalidInputError from '../xlsx/input/InvalidInputError.js'
 
 import unpackXlsxFileUniversal from './unpackXlsxFileUniversal.js'
 

@@ -1,9 +1,9 @@
 import unzipFromStream from '../zip/unzipFromStream.js'
 import UnzipError from '../zip/UnzipError.js'
-import InvalidInputError from '../xlsx/file/InvalidInputError.js'
+import InvalidInputError from '../xlsx/input/InvalidInputError.js'
+import InputValidationStream from '../xlsx/input/InputValidationStream.js'
 import convertInputToNodeStream from './convertInputToNodeStream.js'
 import filterZipArchiveEntry from './filterZipArchiveEntry.js'
-import InputValidationStream from '../xlsx/file/InputValidationStream.js'
 
 import checkpoint, { resetCheckpoint } from '../utility/checkpoint.js'
 

@@ -1,6 +1,6 @@
-import parseXmlStream from './parseXmlStream.js'
+import createXmlParser from './createXmlParser.js'
 
-import InvalidSpreadsheetError from '../xlsx/InvalidSpreadsheetError.js'
+import InvalidSpreadsheetError from '../xlsx/error/InvalidSpreadsheetError.js'
 
 /**
  * Parses XML markup by calling the supplied callback functions.
@@ -13,7 +13,7 @@ import InvalidSpreadsheetError from '../xlsx/InvalidSpreadsheetError.js'
  * @returns {Promise<void>} Returns a `Promise` that resolves to nothing. Inspect the passed `state` argument for changes.
  */
 export default function parseXml(xml, state, onOpenTag, onCloseTag, onText, onProgress) {
-	const parser = parseXmlStream(state, onOpenTag, onCloseTag, onText)
+	const parser = createXmlParser(state, onOpenTag, onCloseTag, onText)
 
 	if (onProgress) {
 		parseXmlInChunks(parser, xml, onProgress)
@@ -42,7 +42,7 @@ export default function parseXml(xml, state, onOpenTag, onCloseTag, onText, onPr
 	// in order to not to hav `worker-f`
 	/**
 	 * Parses XML in chunks.
-	 * @param {object} parser — An object returned from `parseXmlStream()` function.
+	 * @param {object} parser — An object returned from `createXmlParser()` function.
 	 * @param {string} xml
 	 * @param {function} [onProgress] — Will be called after yet another chunk of XML has been parsed.
 	 */

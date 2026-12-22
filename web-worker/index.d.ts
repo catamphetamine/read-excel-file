@@ -28,15 +28,15 @@ import type {
 import type {
 	ParseSheetDataOptions,
 	ParseSheetDataResult
-} from '../types/parseSheetData/parseSheetData.d.js'
+} from '../types/parseObjectsFromDataRows/parseObjectsFromDataRows.d.js'
 
 import type {
 	Schema
-} from '../types/parseSheetData/parseSheetDataSchema.d.js'
+} from '../types/parseObjectsFromDataRows/parseObjectsFromDataRowsSchema.d.js'
 
 import type {
 	ParseSheetDataError
-} from '../types/parseSheetData/parseSheetDataError.d.js'
+} from '../types/parseObjectsFromDataRows/parseObjectsFromDataRowsError.d.js'
 
 export type {
 	CellValue,
@@ -64,22 +64,22 @@ export type {
 	Integer,
 	Email,
 	URL
-} from '../types/parseSheetData/parseSheetDataSchemaPropertyType.d.js'
+} from '../types/parseObjectsFromDataRows/parseObjectsFromDataRowsSchemaPropertyType.d.js'
 
 export type {
 	ParseSheetDataCustomTypeErrorMessage,
 	ParseSheetDataCustomTypeErrorReason,
 	ParseSheetDataError,
 	ParseSheetDataValueRequiredError
-} from '../types/parseSheetData/parseSheetDataError.d.js'
+} from '../types/parseObjectsFromDataRows/parseObjectsFromDataRowsError.d.js'
 
 export type {
 	ParseSheetDataResult
-} from '../types/parseSheetData/parseSheetData.d.js'
+} from '../types/parseObjectsFromDataRows/parseObjectsFromDataRows.d.js'
 
 export type {
 	Schema
-} from '../types/parseSheetData/parseSheetDataSchema.d.js'
+} from '../types/parseObjectsFromDataRows/parseObjectsFromDataRowsSchema.d.js'
 
 export {
 	InvalidInputError

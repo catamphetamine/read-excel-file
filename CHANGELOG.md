@@ -1,3 +1,10 @@
+
+9.3.32 / 22.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/150) by [Oba Yang](https://github.com/zzoraemon043). It fixes `detailed: true` mode.
+  * Same [fix](https://github.com/catamphetamine/read-excel-file/issues/149) was also suggested by [Frederik Hudák](https://github.com/FreHu).
+
 9.3.31 / 21.12.2026
 ==================
 

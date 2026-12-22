@@ -17,9 +17,13 @@ describe('unzipFromStream (benchmark)', () => {
 			const archiveName = '50mb'
 			const stream = fs.createReadStream(`./test/benchmark/${archiveName}.xlsx`)
 			const startedAt = Date.now()
+			console.log()
+			console.log('-', name, '-')
+			console.log()
 			await unzipFromStream(stream)
 			const timeElapsed = Date.now() - startedAt
-			console.log(name, 'read', archiveName, 'in', timeElapsed, 'ms')
+			console.log()
+			console.log('Finished reading', archiveName, 'in', timeElapsed, 'ms')
 		}
 	})
 })

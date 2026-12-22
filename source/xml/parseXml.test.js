@@ -3,7 +3,7 @@ import { expect } from 'chai'
 
 import parseXml from './parseXml.js'
 
-describe('parseXmlStream', () => {
+describe('parseXml', () => {
 	it('should decode numeric character references in text', async () => {
 		// Some tools (e.g. `openpyxl`) escape non-ASCII characters when writing XML.
 		expect(await parseXmlTextContent('<r><t>Caf&#233; &#xE9;t&#xE9;</t></r>')).to.equal('Café été')

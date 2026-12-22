@@ -1,4 +1,4 @@
-export default async function({ readSheetFromFile, filePath, expect }) {
+export default async function({ readSheetFromFile, expect }) {
 	const data = await readSheetFromFile()
 
 	expect(data.length).to.equal(6)

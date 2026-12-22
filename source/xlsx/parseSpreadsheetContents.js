@@ -1,15 +1,15 @@
-import parseSpreadsheetInfo from './parseSpreadsheetInfo.js'
-import parseFilePaths from './parseFilePaths.js'
-import parseStyles from './parseStyles.js'
-import parseSharedStrings from './parseSharedStrings.js'
-import parseSheet from './parseSheet.js'
+import parseSummary from './xml/parseSummary.js'
+import parseFilePaths from './xml/parseFilePaths.js'
+import parseStyles from './xml/parseStyles.js'
+import parseSharedStrings from './xml/parseSharedStrings.js'
+import parseSheet from './xml/parseSheet.js'
 
 import convertValuesFromUint8ArraysToStrings from '../utility/convertValuesFromUint8ArraysToStrings.js'
 import checkpoint from '../utility/checkpoint.js'
 import isPromise from '../utility/isPromise.js'
 
-import InvalidSpreadsheetError from './InvalidSpreadsheetError.js'
-import SheetNotFoundError from './SheetNotFoundError.js'
+import InvalidSpreadsheetError from './error/InvalidSpreadsheetError.js'
+import SheetNotFoundError from './error/SheetNotFoundError.js'
 
 /**
  * Reads data from an `.xlsx` file.
@@ -49,7 +49,7 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
     getXmlFilesAtFixedPaths(),
     contents,
     parseXml
-  ).then(({ spreadsheetInfo, filePaths }) => {
+  ).then(({ summary, filePaths }) => {
     checkpoint('parse "shared strings" and "styles"')
 
     // Parse "shared strings" and "styles".
@@ -59,8 +59,8 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
       parseXml
     ).then(({ sharedStrings, styles }) => {
       const sheetRelationIdsToRead = options.sheets
-        ? options.sheets.map(sheet => getSheetRelationId(sheet, spreadsheetInfo.sheets))
-        : spreadsheetInfo.sheets.map(_ => _.relationId)
+        ? options.sheets.map(sheet => getSheetRelationId(sheet, summary.sheets))
+        : summary.sheets.map(_ => _.relationId)
 
       checkpoint(`parse sheet${sheetRelationIdsToRead.length === 1 ? '' : 's'} data`)
 
@@ -71,7 +71,7 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
         getSheetDataXmlFiles(filePaths, sheetRelationIdsToRead, {
           sharedStrings,
           styles,
-          epoch1904: spreadsheetInfo.epoch1904,
+          epoch1904: summary.epoch1904,
           dateFormatDetectionCache,
           options
         }),
@@ -81,7 +81,7 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
         checkpoint('end')
         // Return sheets data.
         return sheetRelationIdsToRead.map((sheetRelationId) => {
-          const sheet = getSheetNameByRelationId(sheetRelationId, spreadsheetInfo.sheets)
+          const sheet = getSheetNameByRelationId(sheetRelationId, summary.sheets)
           return options.detailed
             ? {
               sheet,
@@ -160,8 +160,8 @@ function getXmlFilesAtFixedPaths() {
 
     // General info on the spreadsheet.
     'xl/workbook.xml': {
-      name: 'spreadsheetInfo',
-      parse: parseSpreadsheetInfo
+      name: 'summary',
+      parse: parseSummary
     }
   }
 }
@@ -190,8 +190,14 @@ function getXmlFilesAtNonFixedPaths(filePaths) {
 
 // Returns the list of sheet data `.xml` files.
 function getSheetDataXmlFiles(filePaths, sheetRelationIdsToRead, sheetDataParserParameters) {
-  return Object.keys(filePaths.sheets)
-    .filter((sheetRelationId) => sheetRelationIdsToRead.includes(sheetRelationId))
+  let i = 0
+  for (const sheetRelationId of sheetRelationIdsToRead) {
+    if (!filePaths.sheets[sheetRelationId]) {
+      throw new InvalidSpreadsheetError(`Sheet ${i + 1} file path not found`)
+    }
+    i++
+  }
+  return sheetRelationIdsToRead
     .reduce((filesInfo, sheetRelationId) => ({
       ...filesInfo,
       [filePaths.sheets[sheetRelationId]]: {
@@ -236,7 +242,7 @@ function readFiles(filesInfo, contents, parseXml) {
     results[fileInfo.name] = contents[filePath] === undefined
       ? (
         fileInfo.fallback === undefined
-          ? (() => { throw new InvalidSpreadsheetError(`"${filePath}" file not found inside the \`.xlsx\` file`) })()
+          ? (() => { throw new InvalidSpreadsheetError(`File not found: ${filePath}`) })()
           : fileInfo.fallback
       )
       : fileInfo.parse(contents[filePath], parseXml)

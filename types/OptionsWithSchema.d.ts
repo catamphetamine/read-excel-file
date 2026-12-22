@@ -1,5 +1,5 @@
 import type { Options } from './Options.d.js'
-import type { Schema } from './parseSheetData/parseSheetDataSchema.d.js'
+import type { Schema } from './parseObjectsFromDataRows/parseObjectsFromDataRowsSchema.d.js'
 
 export interface OptionsWithSchema<
 	Object extends object,

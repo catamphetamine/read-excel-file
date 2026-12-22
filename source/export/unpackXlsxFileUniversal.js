@@ -24,8 +24,8 @@ import unzipFromUint8ArraySync from '../zip/unzipFromUint8ArraySync.js'
 
 import UnzipError from '../zip/UnzipError.js'
 import filterZipArchiveEntry from './filterZipArchiveEntry.js'
-import InvalidInputError from '../xlsx/file/InvalidInputError.js'
-import validateLeadingBytes from '../xlsx/file/validateLeadingBytes.js'
+import InvalidInputError from '../xlsx/input/InvalidInputError.js'
+import validateInputBytes from '../xlsx/input/validateInputBytes.js'
 import convertArrayBufferOrArrayBufferViewToUint8Array from '../utility/convertArrayBufferOrArrayBufferViewToUint8Array.js'
 import checkpoint, { resetCheckpoint } from '../utility/checkpoint.js'
 
@@ -40,7 +40,7 @@ export default function unpackXlsxFile(input, shouldUseWorker) {
 	resetCheckpoint()
 	checkpoint('unpack files')
 	return getUint8Array(input).then((uint8Array) => {
-		validateLeadingBytes(uint8Array)
+		validateInputBytes(uint8Array)
 		return (shouldUseWorker === false ? unzipFromUint8ArraySync : unzipFromUint8Array)(uint8Array, { filter: filterZipArchiveEntry })
 	}).then(
 		result => result,

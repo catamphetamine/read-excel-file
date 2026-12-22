@@ -2,13 +2,13 @@ exports = module.exports = require('../commonjs/export/readXlsxFileUniversal.js'
 exports['default'] = require('../commonjs/export/readXlsxFileUniversal.js').default
 
 exports.readSheet = require('../commonjs/export/readSheetUniversal.js').default
-exports.InvalidInputError = require('../commonjs/xlsx/file/InvalidInputError.js').default
-exports.InvalidSpreadsheetError = require('../commonjs/xlsx/InvalidSpreadsheetError.js').default
-exports.SheetNotFoundError = require('../commonjs/xlsx/SheetNotFoundError.js').default
+exports.InvalidInputError = require('../commonjs/xlsx/input/InvalidInputError.js').default
+exports.InvalidSpreadsheetError = require('../commonjs/xlsx/error/InvalidSpreadsheetError.js').default
+exports.SheetNotFoundError = require('../commonjs/xlsx/error/SheetNotFoundError.js').default
 
 // `parseSheetData()`
-exports.parseSheetData = require('../commonjs/parseSheetData/parseSheetData.js').default
-exports.Integer = require('../commonjs/parseSheetData/types/additional/Integer.js').default
-exports.Email = require('../commonjs/parseSheetData/types/additional/Email.js').default
-exports.URL = require('../commonjs/parseSheetData/types/additional/URL.js').default
-exports.getColumnTitleForProperty = require('../commonjs/parseSheetData/getColumnTitleForProperty.js').default
+exports.parseSheetData = require('../commonjs/parseObjectsFromDataRows/parseObjectsFromDataRows.js').default
+exports.Integer = require('../commonjs/parseObjectsFromDataRows/types/additional/Integer.js').default
+exports.Email = require('../commonjs/parseObjectsFromDataRows/types/additional/Email.js').default
+exports.URL = require('../commonjs/parseObjectsFromDataRows/types/additional/URL.js').default
+exports.getColumnTitleForProperty = require('../commonjs/parseObjectsFromDataRows/getColumnTitleForProperty.js').default
