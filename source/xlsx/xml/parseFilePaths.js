@@ -48,6 +48,8 @@ export default function parseFilePaths(content, parseXml) {
       // resulting in such sheets being "lost" later when calling `Object.keys(sheets)`.
       // https://github.com/catamphetamine/read-excel-file/pull/138
       sheets: Object.create(null),
+      // IDs of the sheets that only contain a chart and don't have any cells.
+      chartSheetIds: [],
       sharedStrings: undefined,
       styles: undefined
     }
@@ -76,6 +78,10 @@ export default function parseFilePaths(content, parseXml) {
       case RELATIONSHIPS_BASE_URL_TRANSITIONAL_STANDARD + 'worksheet':
       case RELATIONSHIPS_BASE_URL_STRICT_STANDARD + 'worksheet':
         state.sheets[id] = getFilePathFromRelationTarget(target)
+        break
+      case RELATIONSHIPS_BASE_URL_TRANSITIONAL_STANDARD + 'chartsheet':
+      case RELATIONSHIPS_BASE_URL_STRICT_STANDARD + 'chartsheet':
+        state.chartSheetIds.push(id)
         break
     }
   }
