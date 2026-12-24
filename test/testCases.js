@@ -60,6 +60,10 @@ export default [
 		description: 'should read multiple sheets'
 	},
 	{
+		name: 'chart-sheet',
+		description: 'should skip sheets that only contain a chart'
+	},
+	{
 		name: 'sheet-names-equal-to-js-object-prototype-properties',
 		description: 'should correctly read sheet names that\'re identical to the names of "hidden" properties of a javascript object, such as `"__proto__"`, `"constructor"` or `"toString"`'
 	},

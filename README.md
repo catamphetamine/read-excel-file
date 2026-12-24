@@ -367,7 +367,7 @@ Each cell is a value — `string`, `number`, `boolean` or `Date`.
 
 If an `.xlsx` file has multiple sheets, then you could pass a second argument — `sheet` — which could be a sheet number (starting from `1`) or a sheet name. By default, it always reads the first sheet.
 
-If an `.xlsx` file has multiple sheets and you need to read all of them, use `readExcelFile()` function instead of `readSheet()`.
+If an `.xlsx` file has multiple sheets and you need to read all of them, use `readExcelFile()` function instead of `readSheet()`. Sheets that only contain a chart are skipped.
 
 ```js
 await readExcelFile(file) ===

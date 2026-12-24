@@ -50,6 +50,8 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
     contents,
     parseXml
   ).then(({ summary, filePaths }) => {
+    const sheets = summary.sheets.filter(sheet => filePaths.chartSheetIds.indexOf(sheet.relationId) < 0)
+
     checkpoint('parse "shared strings" and "styles"')
 
     // Parse "shared strings" and "styles".
@@ -59,8 +61,8 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
       parseXml
     ).then(({ sharedStrings, styles }) => {
       const sheetRelationIdsToRead = options.sheets
-        ? options.sheets.map(sheet => getSheetRelationId(sheet, summary.sheets))
-        : summary.sheets.map(_ => _.relationId)
+        ? options.sheets.map(sheet => getSheetRelationId(sheet, sheets))
+        : sheets.map(_ => _.relationId)
 
       checkpoint(`parse sheet${sheetRelationIdsToRead.length === 1 ? '' : 's'} data`)
 
@@ -81,7 +83,7 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
         checkpoint('end')
         // Return sheets data.
         return sheetRelationIdsToRead.map((sheetRelationId) => {
-          const sheet = getSheetNameByRelationId(sheetRelationId, summary.sheets)
+          const sheet = getSheetNameByRelationId(sheetRelationId, sheets)
           return options.detailed
             ? {
               sheet,
