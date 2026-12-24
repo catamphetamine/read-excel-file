@@ -76,9 +76,17 @@ export function parseObjectsFromDataRowsWithPerRowErrors(data, schema, optionsCu
 
   const options = applyDefaultOptions(optionsCustom)
 
-  const [columns, ...dataRows] = data
+  const [headerRow, ...dataRows] = data
+  const columns = headerRow && headerRow.map(getColumnTitle)
 
   return dataRows.map(row => parseDataRow(row, schema, columns, options))
+}
+
+// When a user inputs a column title that looks like a number — for example, "2026" —
+// a spreadsheet editor application saves it as a number rather than a string.
+// In a `schema`, column titles are always strings, so convert it back to a string.
+function getColumnTitle(headerCellValue) {
+  return typeof headerCellValue === 'number' ? String(headerCellValue) : headerCellValue
 }
 
 function parseDataRow(dataRow, schema, columns, options) {

@@ -217,6 +217,64 @@ describe('parseObjectsFromDataRowsWithPerRowErrors', () => {
 		})
 	})
 
+	it('should find columns whose title is a number', () => {
+		const results = parseObjectsFromDataRowsWithPerRowErrors([
+			[
+				'COUNTRY',
+				2025,
+				2026
+			],
+			[
+				'Norway',
+				10,
+				20
+			],
+			[
+				'Sweden',
+				30,
+				'abc'
+			],
+			[
+				'Finland',
+				40,
+				null
+			]
+		], {
+			country: 'COUNTRY',
+			previousYear: '2025',
+			currentYear: {
+				column: '2026',
+				type: Number,
+				required: true
+			}
+		})
+
+		expect(results).to.deep.equal([{
+			object: {
+				country: 'Norway',
+				previousYear: 10,
+				currentYear: 20
+			}
+		}, {
+			errors: [{
+				error: 'invalid',
+				reason: 'not_a_number',
+				column: '2026',
+				columnIndex: 2,
+				type: Number,
+				value: 'abc'
+			}]
+		}, {
+			errors: [{
+				error: 'required',
+				column: '2026',
+				columnIndex: 2,
+				type: Number,
+				value: null
+			}]
+		}])
+	})
+
 	it('should support schema entries with no `type`s', () => {
 		const results = parseObjectsFromDataRowsWithPerRowErrors([
 			[
