@@ -5,7 +5,7 @@
  * https://github.com/tidyverse/readxl/issues/104
  * @param  {string} content — `xl/_rels/workbook.xml.rels` file contents.
  * @param  {function} parseXml — SAX XML parser.
- * @return {object} — An object of shape `{ sheets: Record<string, string>, sharedStrings: string?, styles: string? }`
+ * @return {Promise<object>} — An object of shape `{ sheets: Record<string, string>, sharedStrings: string?, styles: string? }`
  */
 export default function parseFilePaths(content, parseXml) {
   // There're two standards of `.xlsx` files:
@@ -48,8 +48,11 @@ export default function parseFilePaths(content, parseXml) {
       // resulting in such sheets being "lost" later when calling `Object.keys(sheets)`.
       // https://github.com/catamphetamine/read-excel-file/pull/138
       sheets: Object.create(null),
-      // IDs of the sheets that only contain a chart and don't have any cells.
-      chartSheetIds: [],
+      // One could extract a chart into a separate sheet.
+      // https://www.youtube.com/watch?v=mD28breAR2g
+      // Such sheets contain no data and should be ignored later when reading data.
+      // https://github.com/catamphetamine/read-excel-file/pull/152
+      chartSheets: Object.create(null),
       sharedStrings: undefined,
       styles: undefined
     }
@@ -79,9 +82,13 @@ export default function parseFilePaths(content, parseXml) {
       case RELATIONSHIPS_BASE_URL_STRICT_STANDARD + 'worksheet':
         state.sheets[id] = getFilePathFromRelationTarget(target)
         break
+      // One could extract a chart into a separate sheet.
+      // https://www.youtube.com/watch?v=mD28breAR2g
+      // Such sheets contain no data and should be ignored later when reading data.
+      // https://github.com/catamphetamine/read-excel-file/pull/152
       case RELATIONSHIPS_BASE_URL_TRANSITIONAL_STANDARD + 'chartsheet':
       case RELATIONSHIPS_BASE_URL_STRICT_STANDARD + 'chartsheet':
-        state.chartSheetIds.push(id)
+        state.chartSheets[id] = getFilePathFromRelationTarget(target)
         break
     }
   }

@@ -7,7 +7,7 @@ import unescapeString from './unescapeString.js'
  * A cell style index is the cell style ID.
  * @param {string} content
  * @param  {function} parseXml — SAX XML parser.
- * @returns {object} styles
+ * @returns {Promise<object>} styles
  */
 export default function parseStyles(content, parseXml) {
   // https://social.msdn.microsoft.com/Forums/sqlserver/en-US/708978af-b598-45c4-a598-d3518a5a09f0/howwhen-is-cellstylexfs-vs-cellxfs-applied-to-a-cell?forum=os_binaryfile

@@ -44,8 +44,13 @@ export default function parseCell(
   // The default cell type is "n" (numeric), according to XLSX specification.
   //
   switch (t || 'n') {
-    // `t="str"` means that the cell value is calculated using a formula and the result value is a string.
-    // If the result was something else, like a boolean or a number, then the `t` attribute value would be different.
+    // `t="str"` either means that the cell value is calculated using a formula and the result value is a string,
+    // or that an `.xlsx` file write decided to not use `xl/sharedStrings.xml` file to de-duplicate strings
+    // and instead it just emits `<c t="str"/>` with `<v>...</v>` (as an alternative to t="inlineStr" with <is><t>...</t></is>).
+    //
+    // If the cell value is calculated using a formula but the result is not a string — a boolean, a date or a number —
+    // then the `t` attribute value would be same as for the value of the corresponding type, i.e.
+    // absent or "n" for numeric result, "b" for boolean result, etc.
     //
     // The formula is defined as the text of a child `<f/>` element.
     //

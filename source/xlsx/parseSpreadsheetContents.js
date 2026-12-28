@@ -50,8 +50,6 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
     contents,
     parseXml
   ).then(({ summary, filePaths }) => {
-    const sheets = summary.sheets.filter(sheet => filePaths.chartSheetIds.indexOf(sheet.relationId) < 0)
-
     checkpoint('parse "shared strings" and "styles"')
 
     // Parse "shared strings" and "styles".
@@ -61,8 +59,8 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
       parseXml
     ).then(({ sharedStrings, styles }) => {
       const sheetRelationIdsToRead = options.sheets
-        ? options.sheets.map(sheet => getSheetRelationId(sheet, sheets))
-        : sheets.map(_ => _.relationId)
+        ? options.sheets.map(sheet => getSheetRelationId(sheet, summary.sheets))
+        : summary.sheets.map(_ => _.relationId)
 
       checkpoint(`parse sheet${sheetRelationIdsToRead.length === 1 ? '' : 's'} data`)
 
@@ -70,29 +68,39 @@ function parseSpreadsheetContents(parseXml, contents_, options = {}) {
 
       // Parse sheets data.
       return readFiles(
-        getSheetDataXmlFiles(filePaths, sheetRelationIdsToRead, {
-          sharedStrings,
-          styles,
-          epoch1904: summary.epoch1904,
-          dateFormatDetectionCache,
-          options
-        }),
+        getSheetDataXmlFiles(
+          filePaths,
+          sheetRelationIdsToRead.filter(rId => !filePaths.chartSheets[rId]),
+          {
+            sharedStrings,
+            styles,
+            epoch1904: summary.epoch1904,
+            dateFormatDetectionCache,
+            options
+          }
+        ),
         contents,
         parseXml
       ).then((sheetsData) => {
         checkpoint('end')
         // Return sheets data.
         return sheetRelationIdsToRead.map((sheetRelationId) => {
-          const sheet = getSheetNameByRelationId(sheetRelationId, sheets)
+        // One could extract a chart into a separate sheet.
+        // https://www.youtube.com/watch?v=mD28breAR2g
+        // Such sheets contain no data and should be ignored later when reading data.
+        // https://github.com/catamphetamine/read-excel-file/pull/152
+        // This is a list of such "data" sheets that excludes any non-data ones like "chart" sheets.
+          const isChartSheet = filePaths.chartSheets[sheetRelationId]
+          const sheet = getSheetNameByRelationId(sheetRelationId, summary.sheets)
           return options.detailed
             ? {
               sheet,
-              cells: sheetsData[sheetRelationId].rows,
-              mergedCells: sheetsData[sheetRelationId].mergedCells
+              cells: isChartSheet ? [] : sheetsData[sheetRelationId].rows,
+              mergedCells: isChartSheet ? [] : sheetsData[sheetRelationId].mergedCells
             }
             : {
               sheet,
-              data: sheetsData[sheetRelationId].rows
+              data: isChartSheet ? [] : sheetsData[sheetRelationId].rows
             }
         })
       })
@@ -178,7 +186,7 @@ function getXmlFilesAtNonFixedPaths(filePaths) {
       // It seems that "sharedStrings.xml" is not required to exist.
       // For example, that could be the case when a spreadsheet doesn't contain any strings.
       // https://github.com/catamphetamine/read-excel-file/issues/85
-      fallback: Promise.resolve([])
+      fallback: []
     },
 
     // The usual file path for "styles" is "xl/styles.xml".
@@ -228,9 +236,7 @@ function getSheetDataXmlFiles(filePaths, sheetRelationIdsToRead, sheetDataParser
 // the "xl/_rels/workbook.xml.rels" and ignore decompressing anything else,
 // and then the second pass would be to read all other files whose paths are now known.
 //
-// Returns:
-// * If none of the `parse()` functions returned a `Promise`, it returns a map of files' contents.
-// * If any of the `parse()` functions returned a `Promise`, it returns a `Promise` that resolves to a map of files' contents.
+// Returns a `Promise` that resolves to a map of files' contents.
 //
 function readFiles(filesInfo, contents, parseXml) {
   // Get files' contents.
@@ -239,27 +245,22 @@ function readFiles(filesInfo, contents, parseXml) {
   // resulting in such sheets being "lost" later when calling `Object.keys(sheets)`.
   // https://github.com/catamphetamine/read-excel-file/pull/138
   const results = Object.create(null)
-  for (const filePath of Object.keys(filesInfo)) {
-    const fileInfo = filesInfo[filePath]
-    results[fileInfo.name] = contents[filePath] === undefined
-      ? (
-        fileInfo.fallback === undefined
-          ? (() => { throw new InvalidSpreadsheetError(`File not found: ${filePath}`) })()
-          : fileInfo.fallback
-      )
-      : fileInfo.parse(contents[filePath], parseXml)
-  }
-  // Resolve any `Promise`s.
   const promises = []
-  for (const name of Object.keys(results)) {
-    if (isPromise(results[name])) {
-      promises.push(results[name].then((result) => {
+  for (const filePath of Object.keys(filesInfo)) {
+    const { name, parse, fallback } = filesInfo[filePath]
+    const promise = contents[filePath] === undefined
+      ? (
+        fallback === undefined
+          ? (() => { throw new InvalidSpreadsheetError(`File not found: ${filePath}`) })()
+          : Promise.resolve(fallback)
+      )
+      : parse(contents[filePath], parseXml)
+    // Add the `Promise` to the list of `Promise`s.
+    promises.push(
+      promise.then((result) => {
         results[name] = result
-      }))
-    }
+      })
+    )
   }
-  if (promises.length > 0) {
-    return Promise.all(promises).then(() => results)
-  }
-  return results
+  return Promise.all(promises).then(() => results)
 }

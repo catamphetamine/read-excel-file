@@ -60,7 +60,7 @@ export default [
 		description: 'should read multiple sheets'
 	},
 	{
-		name: 'chart-sheet',
+		name: 'chart-sheets',
 		description: 'should skip sheets that only contain a chart'
 	},
 	{

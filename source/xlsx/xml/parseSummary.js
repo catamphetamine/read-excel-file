@@ -5,7 +5,7 @@ import parseBoolean from './parseBoolean.js'
  * Parses spreadsheet info.
  * @param {string} content
  * @param  {function} parseXml — SAX XML parser.
- * @returns {object} An object of shape `{ epoch1904: boolean, sheets: Sheet[] }`.
+ * @returns {Promise<object>} An object of shape `{ epoch1904: boolean, sheets: Sheet[] }`.
  */
 export default function parseSummary(content, parseXml) {
   const state = createInitialState()

@@ -76,17 +76,14 @@ export function parseObjectsFromDataRowsWithPerRowErrors(data, schema, optionsCu
 
   const options = applyDefaultOptions(optionsCustom)
 
-  const [headerRow, ...dataRows] = data
-  const columns = headerRow && headerRow.map(getColumnTitle)
+  const [columns, ...dataRows] = data
 
-  return dataRows.map(row => parseDataRow(row, schema, columns, options))
-}
-
-// When a user inputs a column title that looks like a number — for example, "2026" —
-// a spreadsheet editor application saves it as a number rather than a string.
-// In a `schema`, column titles are always strings, so convert it back to a string.
-function getColumnTitle(headerCellValue) {
-  return typeof headerCellValue === 'number' ? String(headerCellValue) : headerCellValue
+  // When a user inputs a column title that looks like a number — for example, "2026" —
+  // a spreadsheet editor application saves it as a `number` rather than a `string`.
+  // In a `schema`, column titles are supposed to always be `string`s, so any numeric
+  // header cell values need to be converted to `string`.
+  // https://github.com/catamphetamine/read-excel-file/pull/153
+  return dataRows.map(row => parseDataRow(row, schema, columns.map(String), options))
 }
 
 function parseDataRow(dataRow, schema, columns, options) {

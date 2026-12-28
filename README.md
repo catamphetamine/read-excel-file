@@ -367,7 +367,7 @@ Each cell is a value — `string`, `number`, `boolean` or `Date`.
 
 If an `.xlsx` file has multiple sheets, then you could pass a second argument — `sheet` — which could be a sheet number (starting from `1`) or a sheet name. By default, it always reads the first sheet.
 
-If an `.xlsx` file has multiple sheets and you need to read all of them, use `readExcelFile()` function instead of `readSheet()`. Sheets that only contain a chart are skipped.
+If an `.xlsx` file has multiple sheets and you need to read all of them, use `readExcelFile()` function instead of `readSheet()`.
 
 ```js
 await readExcelFile(file) ===
@@ -557,7 +557,7 @@ For those who need to know the precise date/number format used for each given ce
 In "detailed" mode, each cell is an object with properties:
 
 * `value` — Cell value.
-* `formula` string (optional) — The formula that is used to calculate this cell's value. Example: `=AVERAGE(A1:A10)`.
+* `formula` string (optional) — The formula that is used to calculate this cell's value. Example: `AVERAGE(A1:A10)`.
 * `formatId` number (optional) — The ID of a pre-defined format that this cell uses. Pre-defined formats are fixed in the Open XML File Format specification and are assigned numeric IDs from `0` to `163`.
 * `format` string (optional) — The code of a custom (non-pre-defined) format that this cell uses. Example: `0.0%` for percents, `$#,##0.00` for currency, `yyyy-mm-dd` for date.
 
@@ -1094,7 +1094,8 @@ Finally, one could go even further with the "streaming" approach and output not 
 * [Jakub Stasiak](https://github.com/jstasiak) — Support `ArrayBufferView` input ([1](https://github.com/catamphetamine/read-excel-file/pull/130))
 * [Koh Hom(Xu Feng)](https://github.com/clean99) — Fixed sheet names that're equal to javascript object prototype property names ([1](https://github.com/catamphetamine/read-excel-file/pull/138))
 * [Oba Yang](https://github.com/zzoraemon043) — Fixed reading cells with ISO date string ([1](https://github.com/catamphetamine/read-excel-file/pull/139)). Fixed reading "serial" date timestamps ([1](https://github.com/catamphetamine/read-excel-file/pull/140)). Fixed date format detection ([1](https://github.com/catamphetamine/read-excel-file/pull/143), [2](https://github.com/catamphetamine/read-excel-file/pull/145), [3](https://github.com/catamphetamine/read-excel-file/pull/137)). Fixed parsing ISO time strings in 1904 date system ([1](https://github.com/catamphetamine/read-excel-file/pull/144)). Fixed parsing text cells as numbers ([1](https://github.com/catamphetamine/read-excel-file/pull/146)). Fixed "detailed" mode ([1](https://github.com/catamphetamine/read-excel-file/pull/150)).
-* [bardrop](https://github.com/bardrop) — Fixed rounding of Excel Date serial numbers ([1](https://github.com/catamphetamine/read-excel-file/pull/133)). Fixed parsing of `Integer`s larger than 32 bits ([1](https://github.com/catamphetamine/read-excel-file/pull/142)). Fixed reading of XML text content ([1](https://github.com/catamphetamine/read-excel-file/pull/147)).
+* [bardrop](https://github.com/bardrop) — Fixed rounding of Excel Date serial numbers ([1](https://github.com/catamphetamine/read-excel-file/pull/133)). Fixed parsing of `Integer`s larger than 32 bits ([1](https://github.com/catamphetamine/read-excel-file/pull/142)). Fixed reading of XML text content ([1](https://github.com/catamphetamine/read-excel-file/pull/147)). Fixed reading column title that is a number when using a `schema` ([1](https://github.com/catamphetamine/read-excel-file/pull/153)).
+* [Aryan Katiyar](https://github.com/Kelpy2004) — Fixed reading "chart" sheets ([1](https://github.com/catamphetamine/read-excel-file/pull/152))
 * [Rúben Aguiar](https://github.com/raguiar9080) — Fixed reading cells that have no address specified ([1](https://github.com/catamphetamine/read-excel-file/pull/132))
 
 ## GitHub

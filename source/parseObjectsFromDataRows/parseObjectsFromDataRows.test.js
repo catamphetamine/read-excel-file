@@ -217,7 +217,48 @@ describe('parseObjectsFromDataRowsWithPerRowErrors', () => {
 		})
 	})
 
-	it('should find columns whose title is a number', () => {
+	it('should support schema entries with no `type`s', () => {
+		const results = parseObjectsFromDataRowsWithPerRowErrors([
+			[
+				'DATE',
+				'NUMBER',
+				'BOOLEAN',
+				'STRING'
+			], [
+				new Date(Date.parse('03/24/2018') - new Date().getTimezoneOffset() * 60 * 1000), // '43183', // '03/24/2018',
+				123,
+				true,
+				'abc'
+			]
+		], {
+			date: {
+				column: 'DATE'
+			},
+			number: {
+				column: 'NUMBER'
+			},
+			boolean: {
+				column: 'BOOLEAN'
+			},
+			string: {
+				column: 'STRING'
+			}
+		})
+
+		expect(results.length).to.equal(1)
+
+		expect(results[0].object).to.exist
+		expect(results[0].errors).to.be.undefined
+
+		expect(results[0].object).to.deep.equal({
+			date: date,
+			number: 123,
+			boolean: true,
+			string: 'abc'
+		})
+	})
+
+	it('should support header row values to be numbers', () => {
 		const results = parseObjectsFromDataRowsWithPerRowErrors([
 			[
 				'COUNTRY',
@@ -273,47 +314,6 @@ describe('parseObjectsFromDataRowsWithPerRowErrors', () => {
 				value: null
 			}]
 		}])
-	})
-
-	it('should support schema entries with no `type`s', () => {
-		const results = parseObjectsFromDataRowsWithPerRowErrors([
-			[
-				'DATE',
-				'NUMBER',
-				'BOOLEAN',
-				'STRING'
-			], [
-				new Date(Date.parse('03/24/2018') - new Date().getTimezoneOffset() * 60 * 1000), // '43183', // '03/24/2018',
-				123,
-				true,
-				'abc'
-			]
-		], {
-			date: {
-				column: 'DATE'
-			},
-			number: {
-				column: 'NUMBER'
-			},
-			boolean: {
-				column: 'BOOLEAN'
-			},
-			string: {
-				column: 'STRING'
-			}
-		})
-
-		expect(results.length).to.equal(1)
-
-		expect(results[0].object).to.exist
-		expect(results[0].errors).to.be.undefined
-
-		expect(results[0].object).to.deep.equal({
-			date: date,
-			number: 123,
-			boolean: true,
-			string: 'abc'
-		})
 	})
 
 	it('should return an error when a propertry is required and the cell value is empty', () => {

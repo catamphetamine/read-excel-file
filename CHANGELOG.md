@@ -1,3 +1,9 @@
+9.3.33 / 28.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/152) by [Aryan Katiyar](https://github.com/Kelpy2004). It fixes reading of "chart" sheets.
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/153) by [bardrop](https://github.com/bardrop). It fixes reading column title that is a number when using a `schema`.
 
 9.3.32 / 22.12.2026
 ==================
@@ -131,11 +137,18 @@
 9.3.5 / 28.07.2026
 ==================
 
-* Merged a [feature](https://gitlab.com/catamphetamine/read-excel-file/-/merge_requests/11) by [Etienne Prothon](https://github.com/EtienneProthon). If adds a new exported error class called `InvalidInputError`. See the "Errors" section of the README for more details.
+* Addressed a [concern](https://gitlab.com/catamphetamine/read-excel-file/-/work_items/118) expressed by [Olivier Beaulieu](https://github.com/olivierb24) about the `.xlsx` parser being too strict and not forgiving. The `sheet.xml` file parser has been slightly refactored to be less strict about `<v>` or `<is><t>` elements not being present.
 
-* Added two additional error classes: `InvalidSpreadsheetError` and `SheetNotFoundError`.
+* Merged a [feature](https://gitlab.com/catamphetamine/read-excel-file/-/merge_requests/11) by [Etienne Prothon](https://github.com/EtienneProthon). It adds a new exported error class called `InvalidInputError`. See the "Errors" section of the README for more details.
 
-* Addressed a [concern](https://gitlab.com/catamphetamine/read-excel-file/-/work_items/118) expressed by [Olivier Beaulieu](https://github.com/olivierb24) about the `.xlsx` parser being too strict and not forgiving. The `sheet.xml` file parser has been slightly refactored to be less strict about `<v>`  or `<is><t>` elements not being present.
+* Added two new exported error classes: `InvalidSpreadsheetError` and `SheetNotFoundError`.
+
+* The browser bundle size increased by 25% for some reason.
+
+9.3.4 / 28.07.2026
+==================
+
+* Fixed `saxen` Parser instance creation (added `new` operator).
 
 9.3.3 / 20.07.2026
 ==================
@@ -145,7 +158,7 @@
 9.3.0 / 25.06.2026
 ==================
 
-* Replaced DOM XML parser with SAX XML parser. This increased the performance of XML parsing.
+* Replaced DOM XML parser with SAX XML parser. This increased the performance of XML parsing, but also increased the browser bundle size by about 40%.
 
 9.2.0 / 11.06.2026
 ==================
