@@ -1,3 +1,8 @@
+9.3.34 / 30.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/read-excel-file/pull/154) by [bardrop](https://github.com/bardrop). It fixes date detection when looking at a cell's number format.
+
 9.3.33 / 28.12.2026
 ==================
 

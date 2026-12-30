@@ -92,7 +92,7 @@ export function isDateFormatTemplate(template) {
   // The dummy placeholder is not removed because it still acts as a separator
   // between potential adjacent "meaningful" tokens. If it was simply removed
   // then it could potentially merge two valid date format tokens into an invalid one.
-  // Example: "d\my" → "d y" (tokens: "d" and "y" — both valid) vs "d\my" → "dy" (unknown token "dy").
+  // Example: "d\my" → "d y" (tokens: "d" and "y" — both valid) vs "d\my" → "dy" (unknown token "dy").
   //
   // What are the "literal" characters:
   //
@@ -268,12 +268,12 @@ export function isDateFormatTemplate(template) {
     //
     //   Example values:
     //
-    //   * [$-0409] — English (United States)
+    //   * [$-0409] — English (United States)
     //   * [$-0809] — English (United Kingdom)
     //   * [$-0407] — German (Germany)
     //   * [$-40c] — French (France)
     //   * [$-ru-RU] — Russian (Russia)
-    //   * [$-x-sysdate] — Uses the computer's local system long date format
+    //   * [$-x-sysdate] — Uses the computer's local system long date format
     //
     //   Example: `[$-0407]dd-mmm-yyyy` forces the short month name to output in German.
     //
@@ -285,7 +285,7 @@ export function isDateFormatTemplate(template) {
     //   * [$-,G] — Indian Civil calendar
     //   * [$-,M] — Persian calendar
     //   * [$-,N] — Hijri (Islamic) calendar
-    //   * [$-,106] or [$-0106] — Arabic / Islamic calendar
+    //   * [$-,106] or [$-0106] — Arabic / Islamic calendar
     //   * [$-,B1] (legacy) — Forces standard Gregorian interpretation
     //   * [$-,B2] (legacy) — Forces Hijri interpretation mode
     //

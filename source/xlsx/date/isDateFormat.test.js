@@ -9,6 +9,7 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('dd/mm/yy;@')).to.equal(true)
 		expect(isDateFormatTemplate('d/m/yyyy;@')).to.equal(true)
 		expect(isDateFormatTemplate('d/m/yy;@')).to.equal(true)
+
 		expect(isDateFormatTemplate('[$-40c]yyyy-mm-dd')).to.equal(true)
 		expect(isDateFormatTemplate('[$-419]d-mmm-yyyy;@')).to.equal(true)
 		expect(isDateFormatTemplate('[$-419]mmmm yyyy;@')).to.equal(true)
@@ -25,7 +26,9 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('[<40000]"Old";mm/dd/yyyy')).to.equal(true)
 		expect(isDateFormatTemplate('[$-,F]yyyy-mm-dd')).to.equal(true)
 		expect(isDateFormatTemplate('[$-fa-IR,300]yyyy-mm-dd')).to.equal(true)
+
 		expect(isDateFormatTemplate('"Date: "yyyy-mm-dd')).to.equal(true)
+
 		expect(isDateFormatTemplate('[hh]:mm:ss')).to.equal(true)
 		expect(isDateFormatTemplate('[mm]:ss')).to.equal(true)
 		expect(isDateFormatTemplate('dd')).to.equal(true)
