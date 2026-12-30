@@ -85,20 +85,40 @@ export function isDateFormatTemplate(template) {
   //
   template = template.replace(DATE_FORMAT_POSTFIX_THAT_ALLOWS_ANY_ARBITRARY_TEXT_INPUT, '')
 
-  // Replace any escaped characters with a dummy placeholder
+  // Replace any "literal" characters with a dummy placeholder
   // that won't be recognized as a "meaningful" character,
   // and therefore it won't influence further parsing.
   //
-  // The dummy placeholder is not removed because it still acts as a sepaarator
+  // The dummy placeholder is not removed because it still acts as a separator
   // between potential adjacent "meaningful" tokens. If it was simply removed
   // then it could potentially merge two valid date format tokens into an invalid one.
   // Example: "d\my" → "d y" (tokens: "d" and "y" — both valid) vs "d\my" → "dy" (unknown token "dy").
   //
-  // Escaping is done by putting a backslash (\) directly before a character.
-  // For example, `0.00\m` displays letter "m" literally instead of interpreting it
-  // as a month or minute token.
+  // What are the "literal" characters:
   //
-  template = template.replace(/\\./g, ' ')
+  // * Quoted text. Formats could include arbitrary prefixes or postfixes.
+  //   * Example: `"Date: "yyyy-mm-dd` will display "Date: 2026-06-06".
+  //   * Example: `yyyy-mm-dd "EST"` will display "2026-08-09 EST".
+  //
+  // * A character after a backslash (\) is displayed as is.
+  //   * Example: `0.00\m` displays letter "m" literally instead of interpreting it
+  //     as a month or minute token.
+  //
+  // * A character after an underscore (_) is not displayed. A space of the same width is displayed instead.
+  //   * Example: `_-* "-"\ _D_M_-` leaves an empty space for the "DM" currency symbol.
+  //
+  // * A character after an asterisk (*) is repeated to fill the width of the cell.
+  //   * Example: `0*d` displays "5ddddd".
+  //
+  // All of these should be replaced at the same time, from left to right, because any of them
+  // could contain a character that would've had a special meaning outside of it.
+  // Example: In `"C:\"0`, the backslash doesn't escape the closing quote.
+  //
+  // This should also be done before splitting the template by a semicolon because
+  // a "literal" semicolon doesn't separate the parts of a template.
+  // Example: `0" km; day"` displays "5 km; day".
+  //
+  template = template.replace(/"[^"]*"|[\\_*]./g, ' ')
 
   // Split the template by semicolon character into potential multiple independent parts
   // and then test each part independently. If one part represents a date format then
@@ -144,21 +164,6 @@ export function isDateFormatTemplate(template) {
    * @returns {boolean}
    */
   function isDateFormatSubTemplate(template) {
-    // Replace any quoted text with a dummy placeholder
-    // that won't be recognized as a "meaningful" character,
-    // and therefore it won't influence further parsing.
-    //
-    // The dummy placeholder is not removed because it still acts as a sepaarator
-    // between potential adjacent "meaningful" tokens.If it was simply removed
-    // then it could potentially merge two valid date format tokens into an invalid one.
-    // Example: `d"-"y` → `d y` (tokens: "d" and "y" — both valid) vs `d"-"y` → `dy` (unknown token "dy").
-    //
-    // Formats could include arbitrary prefixes or postfixes.
-    // Example: `"Date: "yyyy-mm-dd` will display "Date: 2026-06-06".
-    // Example: `yyyy-mm-dd "EST"` will display "2026-08-09 EST".
-    //
-    template = template.replace(/"[^"]*"/g, ' ')
-
     // Remove any ".0" or ".00" or ".000" tokens from the time portion of the format template.
     // The time portion looks something like "[ss].000" or "ss.00" or "s,0".
     //
@@ -432,7 +437,8 @@ export const DATE_FORMAT_TEMPLATE_ATOMIC_TOKENS = [
   'y',
   // Two-digit year, with a leading zero if needed. Example: "01".
   'yy',
-  // Full year. Example: "2001".
+  // Full year. Excel treats three `y`s the same as four. Example: "2001".
+  'yyy',
   'yyyy',
   //
   // `e` or `ee` token stands for "era year" and represents an era-based year,
@@ -453,6 +459,8 @@ export const DATE_FORMAT_TEMPLATE_ATOMIC_TOKENS = [
   //   Western/Gregorian system locales, Excel treats `eeee` exactly like `yyyy`.
   'e',
   'ee',
+  // Excel treats three `e`s the same as four.
+  'eee',
   'eeee',
   //
   // `g`, `gg` and `ggg` tokens stand for the name of an era, such as
@@ -475,5 +483,7 @@ export const DATE_FORMAT_TEMPLATE_ATOMIC_TOKENS = [
   // Excel saves a single `b` as `bb`.
   'b',
   'bb',
+  // Excel treats three `b`s the same as four.
+  'bbb',
   'bbbb'
 ]

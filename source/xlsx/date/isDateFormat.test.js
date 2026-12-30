@@ -81,6 +81,15 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('mmmyy')).to.equal(true)
 		expect(isDateFormatTemplate('hhmmAM/PM')).to.equal(true)
 		expect(isDateFormatTemplate('[$-804]aaaammdd')).to.equal(true)
+
+		// "Literal" characters in a date format.
+		expect(isDateFormatTemplate('_0yyyy-mm-dd')).to.equal(true)
+		expect(isDateFormatTemplate('*0yyyy-mm-dd')).to.equal(true)
+
+		// `_y` is a space here, so what's left of `yyyy` is `yyy`.
+		expect(isDateFormatTemplate('dd_mm_yyyy')).to.equal(true)
+		expect(isDateFormatTemplate('dd_mm_eeee')).to.equal(true)
+		expect(isDateFormatTemplate('dd_mm_bbbb')).to.equal(true)
 	})
 
 	it('should detect non-date format', () => {
@@ -104,5 +113,23 @@ describe('isDateFormat', () => {
 		expect(isDateFormatTemplate('0.00E+00')).to.equal(false)
 		expect(isDateFormatTemplate('##0.0E+0')).to.equal(false)
 		expect(isDateFormatTemplate('dmy0')).to.equal(false)
+
+		// A semicolon that's quoted, skipped (`_`) or repeated (`*`) doesn't separate the parts of a format.
+		expect(isDateFormatTemplate('0" km; day"')).to.equal(false)
+		expect(isDateFormatTemplate('"d;m"')).to.equal(false)
+		expect(isDateFormatTemplate('0_;d')).to.equal(false)
+		expect(isDateFormatTemplate('0*;d')).to.equal(false)
+
+		// A backslash in a quoted text doesn't escape the closing quote.
+		expect(isDateFormatTemplate('"C:\\"0" days"')).to.equal(false)
+
+		// An escaped quote doesn't start a quoted text.
+		expect(isDateFormatTemplate('0;\\"-" days"')).to.equal(false)
+
+		// `_D_M_` is an empty space that has the width of "DM" (Deutsche Mark).
+		expect(isDateFormatTemplate('_-* #,##0\\ _D_M_-;\\-* #,##0\\ _D_M_-;_-* "-"\\ _D_M_-;_-@_-')).to.equal(false)
+
+		// `*d` fills the cell with letters "d".
+		expect(isDateFormatTemplate('0;"-"*d')).to.equal(false)
 	})
 })
