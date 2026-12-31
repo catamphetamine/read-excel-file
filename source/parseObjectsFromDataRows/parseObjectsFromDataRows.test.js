@@ -82,6 +82,36 @@ describe('parseObjectsFromDataRows', () => {
 			value: undefined
 		}])
 	})
+
+	it('should return all errors of all rows in order, and not slow down when there are many of them', () => {
+		// When every error made a copy of the list of all previous errors,
+		// this test didn't fit in the default 2-second timeout.
+		const ROWS_COUNT = 60000
+
+		const data = [['NUMBER 1', 'NUMBER 2']]
+		while (data.length <= ROWS_COUNT) {
+			data.push(['a', 'b'])
+		}
+
+		const { errors, objects } = parseObjectsFromDataRows(data, {
+			number1: {
+				column: 'NUMBER 1',
+				type: Number
+			},
+			number2: {
+				column: 'NUMBER 2',
+				type: Number
+			}
+		})
+
+		expect(objects).to.be.undefined
+		expect(errors.length).to.equal(ROWS_COUNT * 2)
+
+		// Doesn't call `expect()` for every error because that would be slow.
+		expect(errors.every((error, i) => (
+			error.row === Math.floor(i / 2) + 1 && error.columnIndex === i % 2
+		))).to.equal(true)
+	})
 })
 
 describe('parseObjectsFromDataRowsWithPerRowErrors', () => {
