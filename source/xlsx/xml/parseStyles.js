@@ -36,7 +36,7 @@ export default function parseStyles(content, parseXml) {
 
   function getResultFromState(state) {
     return state.styles.map((style) => {
-      if (style.xfId) {
+      if (style.xfId !== undefined) {
         const { xfId, ...styleProperties } = style
         return {
           ...state.baseStyles[xfId],
@@ -85,7 +85,7 @@ export default function parseStyles(content, parseXml) {
       if (state.cellStyleXfs) {
         // The index of a `<xf/>` element is by definition its numeric ID.
         // Therefore, even empty `style` elements still must be put into the array.
-        state.baseStyles.push(parseCellStyle(attributes))
+        state.baseStyles.push(parseCellStyle(attributes, state.numberFormats))
       } else if (state.cellXfs) {
         const style = parseCellStyle(attributes, state.numberFormats)
         // A style might extend a "base style" by its numeric ID.
