@@ -43,18 +43,19 @@ export default function parseObjectsFromDataRows(data, schema, optionsCustom) {
   checkpoint('parse sheet data using schema')
 
   const objects = []
-  let errors = []
+  const errors = []
 
   const parsedRows = parseObjectsFromDataRowsWithPerRowErrors(data, schema, optionsCustom)
   let parsedRowIndex = 0
   for (const { object, errors: rowErrors } of parsedRows) {
     if (rowErrors) {
-      errors = errors.concat(
-        rowErrors.map(
-          // Add row number property to each row error.
-          rowError => ({ ...rowError, row: parsedRowIndex + 1 })
-        )
-      )
+      // `errors.push()` is used instead of `errors = errors.concat()`
+      // because the latter copies all previous errors for every row with an error.
+      for (const rowError of rowErrors) {
+        // Add row number property to each row error.
+        rowError.row = parsedRowIndex + 1
+        errors.push(rowError)
+      }
     } else {
       objects.push(object)
     }
@@ -83,7 +84,9 @@ export function parseObjectsFromDataRowsWithPerRowErrors(data, schema, optionsCu
   // In a `schema`, column titles are supposed to always be `string`s, so any numeric
   // header cell values need to be converted to `string`.
   // https://github.com/catamphetamine/read-excel-file/pull/153
-  return dataRows.map(row => parseDataRow(row, schema, columns.map(String), options))
+  const columnTitles = columns && columns.map(String)
+
+  return dataRows.map(row => parseDataRow(row, schema, columnTitles, options))
 }
 
 function parseDataRow(dataRow, schema, columns, options) {
@@ -207,11 +210,11 @@ function parseObject(row, schema, path, columns, options) {
       }
     }
 
-    children.push({
-      ...child,
-      // `schemaEntry` will be used when running `required` validation of this property (later),
-      schemaEntry
-    })
+    // `schemaEntry` will be used when running `required` validation of this property (later).
+    // It's added to the `child` object itself because creating a copy of it
+    // for every cell is slow, and `parseProperty()` always returns a new object.
+    child.schemaEntry = schemaEntry
+    children.push(child)
   }
 
   // If there were any errors, return them.
