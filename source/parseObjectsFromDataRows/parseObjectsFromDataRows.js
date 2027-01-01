@@ -24,7 +24,7 @@ const EMPTY_CELL_VALUE = null
  *   // * `shouldSkipRequiredValidationWhenColumnIsMissing: (column: string, { object }) => boolean` — By default, it does apply `required` validation to `schema` properties for which columns are missing in the input `data`. One could pass a custom `shouldSkipRequiredValidationWhenColumnIsMissing(column, { object })` to disable `required` validation for missing columns in some or all cases.
  *   * `transformEmptyObject(object, { path? })` — By default, it returns `null` for "empty" objects. One could override that value using `transformEmptyObject(object, { path })` parameter. The value applies to both top-level object and any nested sub-objects in case of a nested schema, hence the additional (optional) `path?: string` parameter.
  *   * `transformEmptyArray(array, { path })` — By default, it returns `null` for an "empty" array value. One could override that value using `transformEmptyArray(array, { path })` parameter.
- *   * `separatorCharacter` — By default, it splits array-type cell values by a comma character.
+ *   * `arrayValueSeparator` — By default, it splits array-type cell values by a comma character.
  *
  * When parsing a property value, in case of an error, the value of that property is gonna be `undefined`.
  *
@@ -36,7 +36,7 @@ const EMPTY_CELL_VALUE = null
  * // @param {boolean} [options.shouldSkipRequiredValidationWhenColumnIsMissing(column: string, { object })] — By default, it does apply `required` validation to `schema` properties for which columns are missing in the input `data`. One could pass a custom `shouldSkipRequiredValidationWhenColumnIsMissing(column, { object })` to disable `required` validation for missing columns in some or all cases.
  * @param {function} [options.transformEmptyObject(object, { path })] — By default, it returns `null` for an "empty" resulting object. One could override that value using `transformEmptyObject(object, { path })` parameter. The value applies to both top-level object and any nested sub-objects in case of a nested schema, hence the additional `path?: string` parameter.
  * @param {function} [options.transformEmptyArray(array, { path })] — By default, it returns `null` for an "empty" array value. One could override that value using `transformEmptyArray(array, { path })` parameter.
- * @param {string} [options.separatorCharacter] — When specified, string values will be split by this separator to get the array.
+ * @param {string} [options.arrayValueSeparator] — When specified, string values will be split by this separator to get the array.
  * @return {object} — An object of shape `{ objects, errors }`. Either `objects` or `errors` is going to be `undefined`.
  */
 export default function parseObjectsFromDataRows(data, schema, optionsCustom) {
@@ -357,7 +357,7 @@ function parseArrayValue(value, schemaEntry, options) {
   const errors = []
   const reasons = []
 
-  const values = parseSeparatedSubstrings(value, options.separatorCharacter).map((substring) => {
+  const values = parseSeparatedSubstrings(value, options.arrayValueSeparator).map((substring) => {
     // If any substring was already detected to be invalid
     // don't attempt to parse any other substrings.
     if (errors.length > 0) {
@@ -782,7 +782,7 @@ const DEFAULT_OPTIONS = {
   // and any of its nested objects.
   transformEmptyObject: () => null,
   transformEmptyArray: () => null,
-  separatorCharacter: ','
+  arrayValueSeparator: ','
 }
 
 function applyDefaultOptions(options) {
