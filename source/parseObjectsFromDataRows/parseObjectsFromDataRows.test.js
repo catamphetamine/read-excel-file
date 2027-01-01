@@ -469,6 +469,26 @@ describe('parseObjectsFromDataRowsWithPerRowErrors', () => {
 		expect(results[2].errors).to.be.undefined
 	})
 
+	it('should support passing a custom `arrayValueSeparator` when parsing arrays', () => {
+		const { errors, objects } = parseObjectsFromDataRows([
+			['NAMES'],
+			['Smith, Anna; Lee, Tom']
+		], {
+			names: {
+				column: 'NAMES',
+				type: [String]
+			}
+		}, {
+			arrayValueSeparator: ';'
+		})
+
+		expect(errors).to.be.undefined
+
+		expect(objects).to.deep.equal([{
+			names: ['Smith, Anna', 'Lee, Tom']
+		}])
+	})
+
 	it('should parse integers', () => {
 		const results = parseObjectsFromDataRowsWithPerRowErrors([
 			[
